@@ -1,0 +1,101 @@
+package views
+
+import (
+ "nullifiedsec.com/internal/delivery"
+ "nullifiedsec.com/internal/content"
+ "nullifiedsec.com/internal/site/assets"
+ "nullifiedsec.com/internal/privacy"
+)
+
+templ Layout(title string, profile delivery.Profile) {
+	@Document(title, profile, "en") {
+		{ children... }
+	}
+}
+
+templ Document(title string, profile delivery.Profile, locale string) {
+	<!DOCTYPE html>
+	<html lang={ locale } dir={ content.Direction(locale) }>
+		<head>
+			<meta charset="utf-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<title>{ title }</title>
+ if Metadata(ctx).Description!="" {
+  <meta name="description" content={ Metadata(ctx).Description }/>
+  <meta property="og:title" content={ title }/>
+  <meta property="og:type" content="article"/>
+  <meta property="og:description" content={ Metadata(ctx).Description }/>
+  if profile != delivery.Terminal {
+   @StructuredData(Metadata(ctx))
+  }
+ }
+			if profile != delivery.Terminal {
+				<link rel="stylesheet" href={ templ.URL(privacy.Link(ctx, assets.URL("base.css"))) }/>
+			}
+			if profile == delivery.Enhanced {
+				<link rel="stylesheet" href={ templ.URL(privacy.Link(ctx, assets.URL("enhanced.css"))) }/>
+			}
+		</head>
+		<body>
+ <a class="skip-link" href="#main">{ content.LabelsFor(locale).SkipContent }</a>
+			<header>
+ <nav aria-label={ content.LabelsFor(locale).Main }>
+  <a href={ templ.URL(privacy.Link(ctx, "/"+locale+"/")) }>{ content.LabelsFor(locale).Home }</a>
+  <a href={ templ.URL(privacy.Link(ctx, "/demo/ssr")) } lang="en">SSR</a>
+  <a href={ templ.URL(privacy.Link(ctx, "/demo/hybrid")) } lang="en">Hybrid</a>
+  <a href={ templ.URL(privacy.Link(ctx, "/"+locale+"/blog")) }>{ content.LabelsFor(locale).Blog }</a>
+  <a href={ templ.URL(privacy.Link(ctx, "/status")) }>{ content.LabelsFor(locale).Status }</a>
+ </nav>
+ <nav aria-label={ content.LabelsFor(locale).Languages }>
+  for _, code := range content.Locales() {
+   <a href={ templ.URL(privacy.Link(ctx, "/"+code+"/blog")) } lang={ code } dir={ content.Direction(code) }>{ content.LabelsFor(code).Name }</a>
+  }
+ </nav>
+ </header>
+			<main id="main" tabindex="-1">
+				{ children... }
+			</main>
+			<footer>
+				<nav aria-label={ content.LabelsFor(locale).Presentation }>
+					<a href={ PresentationURL(ctx, "terminal") }>{ content.LabelsFor(locale).Terminal }</a>
+					<a href={ PresentationURL(ctx, "lightweight") }>{ content.LabelsFor(locale).Lightweight }</a>
+					<a href={ PresentationURL(ctx, "enhanced") }>{ content.LabelsFor(locale).Enhanced }</a>
+					<a href={ PresentationURL(ctx, "") }>{ content.LabelsFor(locale).Automatic }</a>
+				</nav>
+			<nav aria-label={ content.LabelsFor(locale).Privacy }>
+ <a href={ templ.URL("/"+locale+"/") }>{ content.LabelsFor(locale).Standard }</a>
+ <a href={ templ.URL("/private/"+locale+"/") }>{ content.LabelsFor(locale).Private }</a>
+ <a href={ templ.URL("/strict/"+locale+"/") }>{ content.LabelsFor(locale).Strict }</a>
+ </nav>
+ </footer>
+		</body>
+	</html>
+}
+
+templ Intro() {
+	<section>
+		<h1>Engine foundation</h1>
+		<p>A minimal reference fixture for the native web engine.</p>
+	</section>
+}
+
+templ Home(profile delivery.Profile) {
+	@Layout("Engine foundation — SSG", profile) {
+		@Intro()
+		<p>This document was rendered during the build.</p>
+	}
+}
+
+templ ServerPage(profile delivery.Profile, timestamp string) {
+	@Layout("Engine foundation — SSR", profile) {
+		@Intro()
+		<p>Rendered on request: { timestamp }</p>
+	}
+}
+
+templ HybridPage(profile delivery.Profile, staticIntro templ.Component, timestamp string) {
+	@Layout("Engine foundation — Hybrid", profile) {
+		@staticIntro
+		<p>Dynamic section rendered on request: { timestamp }</p>
+	}
+}

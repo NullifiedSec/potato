@@ -1,0 +1,32 @@
+{
+  "id": "engine-fixture",
+  "author": "NullifiedSec",
+  "status": "published",
+  "locales": {
+    "en": {
+      "source": "en.md",
+      "title": "Engine content fixture",
+      "description": "A development fixture for the native web engine."
+    },
+    "bn": {
+      "source": "bn.md",
+      "title": "ইঞ্জিনের পরীক্ষামূলক নিবন্ধ",
+      "description": "নেটিভ ওয়েব ইঞ্জিনের পরীক্ষামূলক নিবন্ধ।"
+    },
+    "ar": {
+      "source": "ar.md",
+      "title": "مقال تجريبي للمحرك",
+      "description": "مقال تجريبي لمحرك الويب الأصلي."
+    }
+  },
+  "tags": [
+    "engine",
+    "markdown"
+  ],
+  "render": "ssg",
+  "dialect": "extended",
+  "indexable": true,
+  "publication": {
+    "publishAt": "2026-11-25T00:00:00+06:00"
+  }
+}

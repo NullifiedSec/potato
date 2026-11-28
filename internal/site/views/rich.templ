@@ -1,0 +1,33 @@
+package views
+
+type BenchmarkRow struct {
+ Label string
+ Value string
+}
+
+templ Callout(kind, title, body string) {
+ <aside class={ "callout", "callout-"+kind }>
+  <p><strong>{ title }</strong></p>
+  <p>{ body }</p>
+ </aside>
+}
+
+templ Details(title, body string, terminal bool) {
+ if terminal {
+  <section><p><strong>{ title }</strong></p><p>{ body }</p></section>
+ } else {
+  <details><summary>{ title }</summary><p>{ body }</p></details>
+ }
+}
+
+templ Benchmark(title string, rows []BenchmarkRow) {
+ <table>
+  <caption>{ title }</caption>
+  <thead><tr><th scope="col">Metric</th><th scope="col">Value</th></tr></thead>
+  <tbody>
+   for _, row := range rows {
+    <tr><th scope="row">{ row.Label }</th><td>{ row.Value }</td></tr>
+   }
+  </tbody>
+ </table>
+}

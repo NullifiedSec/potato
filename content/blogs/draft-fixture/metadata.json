@@ -1,0 +1,6 @@
+{
+  "id": "draft-fixture",
+  "status": "draft",
+  "locales": {"en":{"source":"en.md","title":"Draft fixture"}},
+  "dialect": "gfm"
+}

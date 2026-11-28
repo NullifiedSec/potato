@@ -1,0 +1,6 @@
+FROM scratch
+COPY --chown=65532:65532 site /site
+COPY --chown=65532:65532 config.json /config.json
+USER 65532:65532
+EXPOSE 8080
+ENTRYPOINT ["/site", "-config", "/config.json"]

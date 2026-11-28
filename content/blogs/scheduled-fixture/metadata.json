@@ -1,0 +1,10 @@
+{
+  "id": "scheduled-fixture",
+  "status": "scheduled",
+  "publication": {"publishAt":"2099-01-01T00:00:00Z","expireAt":"2099-02-01T00:00:00Z"},
+  "locales": {
+    "en": {"source":"en.md","title":"Scheduled content fixture"},
+    "bn": {"source":"bn.md","title":"নির্ধারিত প্রকাশনা","publishAt":"2099-01-02T00:00:00Z"}
+  },
+  "dialect": "commonmark"
+}

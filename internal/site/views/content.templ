@@ -1,0 +1,72 @@
+package views
+
+import (
+	"nullifiedsec.com/internal/content"
+	"nullifiedsec.com/internal/delivery"
+ "nullifiedsec.com/internal/privacy"
+)
+
+templ Article(profile delivery.Profile, locale string, labels content.Labels, title string, author string, body templ.Component) {
+	@Document(title, profile, locale) {
+		<nav aria-label={ labels.Blog }>
+			<a href={ templ.URL(privacy.Link(ctx, "/"+locale+"/blog")) }>{ labels.Blog }</a>
+			<a href={ templ.URL(privacy.Link(ctx, "/"+locale+"/search")) }>{ labels.Search }</a>
+		</nav>
+		<article>
+			<h1>{ title }</h1>
+			if author != "" {
+				<p dir="auto">{ author }</p>
+			}
+			@body
+		</article>
+	}
+}
+
+templ ContentList(profile delivery.Profile, locale string, labels content.Labels, entries []content.Summary, search bool, query string) {
+	@Document(ListTitle(labels, search), profile, locale) {
+		<nav aria-label={ labels.Blog }>
+			<a href={ templ.URL(privacy.Link(ctx, "/"+locale+"/blog")) }>{ labels.Blog }</a>
+			<a href={ templ.URL(privacy.Link(ctx, "/"+locale+"/search")) }>{ labels.Search }</a>
+		</nav>
+		if search {
+			<h1>{ labels.Search }</h1>
+		} else {
+			<h1>{ labels.Blog }</h1>
+		}
+		<form action={ templ.URL(privacy.Link(ctx, "/"+locale+"/search")) } method="get">
+			if SearchView(ctx)!="" {
+ <input type="hidden" name="view" value={ SearchView(ctx) }/>
+ }
+ <label for="q">{ labels.Query }</label>
+			<input id="q" name="q" type="search" dir="auto" maxlength="256" value={ query }/>
+			<button type="submit">{ labels.Search }</button>
+		</form>
+		<p>{ content.ResultCount(locale, len(entries)) }</p>
+ if len(entries) == 0 {
+			<p>{ labels.Empty }</p>
+		} else {
+			<ul>
+				for _, entry := range entries {
+					<li><a href={ templ.URL(privacy.Link(ctx, entry.URL)) }>{ entry.Title }</a>
+ if entry.PublishAt != nil {
+  <small>{ labels.Published }: <time datetime={ entry.PublishAt.UTC().Format("2006-01-02") }>{ content.Date(locale, *entry.PublishAt) }</time></small>
+ }
+ </li>
+				}
+			</ul>
+		}
+	}
+}
+
+func ListTitle(labels content.Labels,search bool)string{if search{return labels.Search};return labels.Blog}
+
+templ LocalizedHome(profile delivery.Profile, locale string, labels content.Labels) {
+ @Document(labels.HomeTitle, profile, locale) {
+  <h1>{ labels.HomeTitle }</h1>
+  <p>{ labels.HomeDescription }</p>
+  <ul>
+   <li><a href={ templ.URL(privacy.Link(ctx, "/"+locale+"/blog")) }>{ labels.Blog }</a></li>
+   <li><a href={ templ.URL(privacy.Link(ctx, "/"+locale+"/search")) }>{ labels.Search }</a></li>
+  </ul>
+ }
+}

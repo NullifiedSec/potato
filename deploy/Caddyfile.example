@@ -1,0 +1,6 @@
+# Replace example.com only when the operator explicitly approves deployment.
+example.com {
+	# Do not enable request access logs or automatic response compression.
+	# The origin selects representations and cache policy itself.
+	reverse_proxy 127.0.0.1:8080
+}

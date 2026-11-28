@@ -1,0 +1,35 @@
+package views
+
+import (
+ "strconv"
+ "nullifiedsec.com/internal/delivery"
+ "nullifiedsec.com/internal/observability"
+)
+
+templ Status(profile delivery.Profile, snapshot observability.Snapshot) {
+ @Document("Engine status", profile, "en") {
+  <h1>Engine status</h1>
+  <p>Aggregate local process observations. Updated once per minute; not a synthetic availability or load test.</p>
+  <dl>
+   <dt>Snapshot (UTC)</dt><dd>{ snapshot.Updated.Format("2006-01-02 15:04:05") }</dd>
+   <dt>Process uptime at sample</dt><dd>{ snapshot.Uptime }</dd>
+   <dt>Process resident memory (RSS)</dt><dd>{ snapshot.RSS }</dd>
+   <dt>Go heap allocated</dt><dd>{ snapshot.Heap }</dd>
+   <dt>Mean process CPU during interval</dt><dd>{ snapshot.CPU }</dd>
+   <dt>Executable file size</dt><dd>{ snapshot.Artifact }</dd>
+  </dl>
+  <h2>Completed request window</h2>
+  if snapshot.TrafficAvailable {
+   <dl>
+    <dt>Interval</dt><dd>{ snapshot.Window }</dd>
+    <dt>Observed requests</dt><dd>{ strconv.FormatUint(snapshot.Samples,10) }</dd>
+    <dt>Server failures (5xx or aborted panic)</dt><dd>{ strconv.FormatUint(snapshot.Failures,10) }</dd>
+    <dt>Conditional 304 responses</dt><dd>{ strconv.FormatUint(snapshot.NotModified,10) }</dd>
+    <dt>Handler latency p95 (histogram upper bound)</dt><dd>{ snapshot.P95 }</dd>
+   </dl>
+  } else {
+   <p>Traffic aggregates withheld until a complete interval has at least 20 requests.</p>
+  }
+  <p>Handler timing excludes network transfer and requests served entirely by browser caches. HTTP parser errors before application middleware are not counted. No raw request records, identifiers or per-mode statistics are retained.</p>
+ }
+}
