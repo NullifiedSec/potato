@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 116" width="150" role="img" aria-labelledby="potato-title potato-description">
+  <title id="potato-title">POTATOTEST++ Potato King</title>
+  <desc id="potato-description">A smiling golden-brown potato wearing a gold crown, dedicated to Technoblade.</desc>
+  <path d="M26 49 C14 28 47 17 67 24 C92 9 129 25 136 53 C153 80 124 105 90 103 C56 115 21 92 26 49Z" fill="#c49a63" stroke="#946a38" stroke-width="2"/>
+  <ellipse cx="46" cy="52" rx="5" ry="3" fill="#946a38"/>
+  <ellipse cx="112" cy="72" rx="5" ry="3" fill="#946a38"/>
+  <ellipse cx="63" cy="85" rx="4" ry="3" fill="#946a38"/>
+  <path d="M44 29 L35 7 L61 18 L80 0 L98 18 L125 7 L115 29 Z" fill="#eab308" stroke="#a16207" stroke-width="2" stroke-linejoin="round"/>
+  <circle cx="64" cy="57" r="4" fill="#422b18"/>
+  <circle cx="96" cy="57" r="4" fill="#422b18"/>
+  <path d="M70 70 Q80 80 90 70" stroke="#422b18" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+</svg>

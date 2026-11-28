@@ -1,0 +1,196 @@
+{
+  "ready": {
+    "path": "/readyz",
+    "contains": [
+      "ready"
+    ]
+  },
+  "checks": [
+    {
+      "path": "/strict/?view=terminal",
+      "contains": [
+        "Engine foundation"
+      ],
+      "excludes": [
+        "<script",
+        "rel=\"stylesheet\""
+      ],
+      "expect_headers": {
+        "X-Privacy-Mode": "strict",
+        "Cache-Control": "no-store",
+        "X-Presentation": "terminal"
+      },
+      "absent_headers": [
+        "Set-Cookie"
+      ]
+    },
+    {
+      "path": "/demo/ssr?view=terminal",
+      "contains": [
+        "Rendered on request"
+      ]
+    },
+    {
+      "path": "/demo/hybrid?view=terminal",
+      "contains": [
+        "Dynamic section rendered on request"
+      ]
+    },
+    {
+      "path": "/bn/search?q=%E0%A6%AC%E0%A6%BE%E0%A6%82%E0%A6%B2%E0%A6%BE",
+      "contains": [
+        "/bn/blog/engine-fixture"
+      ]
+    },
+    {
+      "path": "/strict/en/blog/engine-fixture?view=terminal",
+      "contains": [
+        "Potato test swatch"
+      ],
+      "excludes": [
+        "<img",
+        "<script",
+        "rel=\"stylesheet\""
+      ],
+      "expect_headers": {
+        "Cache-Control": "no-store"
+      }
+    },
+    {
+      "path": "/private/en/blog/draft-fixture",
+      "status": 404,
+      "expect_headers": {
+        "Cache-Control": "no-store"
+      }
+    },
+    {
+      "path": "/strict/en/blog/scheduled-fixture",
+      "status": 404,
+      "expect_headers": {
+        "Cache-Control": "no-store"
+      }
+    },
+    {
+      "path": "/en/search?q=futurepublicationfixture",
+      "excludes": [
+        "scheduled-fixture"
+      ]
+    },
+    {
+      "path": "/en/search?q=draftartifactexclusionmarker",
+      "excludes": [
+        "draft-fixture"
+      ]
+    },
+    {
+      "path": "/strict/status?view=terminal",
+      "contains": [
+        "Engine status"
+      ],
+      "expect_headers": {
+        "Cache-Control": "no-store"
+      }
+    },
+    {
+      "path": "/debug/pprof/",
+      "status": 404
+    },
+    {
+      "path": "/strict/",
+      "headers": {
+        "Accept-Encoding": "*;q=0"
+      },
+      "status": 406
+    },
+    {
+      "path": "/strict/en/blog/engine-fixture",
+      "method": "HEAD",
+      "headers": {
+        "Accept-Encoding": "gzip, identity;q=0"
+      },
+      "expect_headers": {
+        "Content-Encoding": "gzip",
+        "Cache-Control": "no-store"
+      }
+    }
+  ],
+  "resources": [
+    {
+      "path": "/strict/en/blog/engine-fixture?view=terminal",
+      "headers": {
+        "Accept-Encoding": "gzip"
+      },
+      "expect_headers": {
+        "Content-Encoding": "gzip"
+      },
+      "terminal": true,
+      "max_wire_bytes": 15000,
+      "max_total_bytes": 50000
+    },
+    {
+      "path": "/strict/en/blog/engine-fixture?view=lightweight",
+      "headers": {
+        "Accept-Encoding": "gzip"
+      },
+      "expect_headers": {
+        "Content-Encoding": "gzip"
+      },
+      "asset_prefix": "/strict/",
+      "asset_headers": {
+        "Cache-Control": "no-store"
+      },
+      "max_wire_bytes": 15000,
+      "max_total_bytes": 50000
+    }
+  ],
+  "css_conditional": {
+    "path": "/?view=lightweight"
+  },
+  "load": [
+    {
+      "name": "ssg",
+      "path": "/?view=lightweight",
+      "contains": [
+        "Engine foundation"
+      ],
+      "headers": {
+        "Accept-Encoding": "gzip"
+      }
+    },
+    {
+      "name": "ssr",
+      "path": "/demo/ssr?view=lightweight",
+      "contains": [
+        "Rendered on request"
+      ]
+    },
+    {
+      "name": "hybrid",
+      "path": "/demo/hybrid?view=lightweight",
+      "contains": [
+        "Dynamic section rendered on request"
+      ]
+    },
+    {
+      "name": "article",
+      "path": "/strict/en/blog/engine-fixture?view=lightweight",
+      "contains": [
+        "Engine content fixture"
+      ],
+      "headers": {
+        "Accept-Encoding": "gzip"
+      }
+    },
+    {
+      "name": "search",
+      "path": "/en/search?q=markdown",
+      "contains": [
+        "/en/blog/engine-fixture"
+      ]
+    }
+  ],
+  "latency_gate_routes": [
+    "ssr",
+    "hybrid"
+  ]
+}

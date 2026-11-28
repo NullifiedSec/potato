@@ -1,0 +1,1 @@
+{"name":"potatotest-client","private":true,"version":"0.1.0","dependencies":{"playwright":"1.65.1","axe-core":"4.14.1"}}
