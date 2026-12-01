@@ -10,8 +10,8 @@ import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
 import (
-	"nullifiedsec.com/internal/delivery"
-	"nullifiedsec.com/internal/observability"
+	"github.com/NullifiedSec/potato/internal/delivery"
+	"github.com/NullifiedSec/potato/internal/observability"
 	"strconv"
 )
 

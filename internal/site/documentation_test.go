@@ -11,7 +11,7 @@ import (
 	"testing"
 
 	"github.com/andybalholm/brotli"
-	"nullifiedsec.com/internal/delivery"
+	"github.com/NullifiedSec/potato/internal/delivery"
 )
 
 func TestNativeDocumentation(t *testing.T) {

@@ -2,7 +2,7 @@ package main
 
 import (
 	"net"
-	"nullifiedsec.com/internal/admission"
+	"github.com/NullifiedSec/potato/internal/admission"
 	"sync"
 )
 

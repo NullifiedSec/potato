@@ -10,11 +10,11 @@ import (
 	"time"
 
 	"github.com/a-h/templ"
-	"nullifiedsec.com/internal/app"
-	"nullifiedsec.com/internal/application"
-	"nullifiedsec.com/internal/config"
-	"nullifiedsec.com/internal/delivery"
-	"nullifiedsec.com/internal/privacy"
+	"github.com/NullifiedSec/potato/internal/app"
+	"github.com/NullifiedSec/potato/internal/application"
+	"github.com/NullifiedSec/potato/internal/config"
+	"github.com/NullifiedSec/potato/internal/delivery"
+	"github.com/NullifiedSec/potato/internal/privacy"
 )
 
 func TestApplicationDefinition(t *testing.T) {

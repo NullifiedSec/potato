@@ -13,10 +13,10 @@ import (
 	"syscall"
 	"time"
 
-	"nullifiedsec.com/internal/app"
-	"nullifiedsec.com/internal/application"
-	"nullifiedsec.com/internal/config"
-	"nullifiedsec.com/internal/site"
+	"github.com/NullifiedSec/potato/internal/app"
+	"github.com/NullifiedSec/potato/internal/application"
+	"github.com/NullifiedSec/potato/internal/config"
+	"github.com/NullifiedSec/potato/internal/site"
 )
 
 func main() {

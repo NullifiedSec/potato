@@ -1,7 +1,7 @@
 package compiler
 
 import (
-	"nullifiedsec.com/internal/privacy"
+	"github.com/NullifiedSec/potato/internal/privacy"
 	"strings"
 	"testing"
 )

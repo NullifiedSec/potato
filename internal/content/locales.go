@@ -3,7 +3,7 @@ package content
 import (
 	_ "embed"
 	"fmt"
-	"nullifiedsec.com/internal/strictjson"
+	"github.com/NullifiedSec/potato/internal/strictjson"
 	"reflect"
 	"strings"
 	"time"

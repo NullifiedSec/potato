@@ -5,7 +5,7 @@ package main
 import (
 	"context"
 	"log/slog"
-	"nullifiedsec.com/internal/site"
+	"github.com/NullifiedSec/potato/internal/site"
 )
 
 // Configuration rejects liveReload on unsupported systems.

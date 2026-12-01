@@ -8,7 +8,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/yuin/goldmark/util"
-	"nullifiedsec.com/internal/strictjson"
+	"github.com/NullifiedSec/potato/internal/strictjson"
 )
 
 type graphNode struct {

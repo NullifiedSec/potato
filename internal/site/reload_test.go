@@ -19,11 +19,11 @@ import (
 	"testing"
 	"time"
 
-	"nullifiedsec.com/internal/admission"
-	"nullifiedsec.com/internal/config"
-	"nullifiedsec.com/internal/content"
-	"nullifiedsec.com/internal/content/compiler"
-	"nullifiedsec.com/internal/privacy"
+	"github.com/NullifiedSec/potato/internal/admission"
+	"github.com/NullifiedSec/potato/internal/config"
+	"github.com/NullifiedSec/potato/internal/content"
+	"github.com/NullifiedSec/potato/internal/content/compiler"
+	"github.com/NullifiedSec/potato/internal/privacy"
 )
 
 func reloadFixture(t *testing.T, base, version string) config.Config {

@@ -9,10 +9,10 @@ import (
 	"strings"
 	"time"
 
-	"nullifiedsec.com/internal/admission"
-	"nullifiedsec.com/internal/api"
-	"nullifiedsec.com/internal/delivery"
-	"nullifiedsec.com/internal/privacy"
+	"github.com/NullifiedSec/potato/internal/admission"
+	"github.com/NullifiedSec/potato/internal/api"
+	"github.com/NullifiedSec/potato/internal/delivery"
+	"github.com/NullifiedSec/potato/internal/privacy"
 )
 
 const maxInFlight = admission.MaxRequests

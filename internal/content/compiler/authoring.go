@@ -12,9 +12,9 @@ import (
 	"github.com/yuin/goldmark/parser"
 	"github.com/yuin/goldmark/text"
 	"github.com/yuin/goldmark/util"
-	"nullifiedsec.com/internal/content"
-	"nullifiedsec.com/internal/privacy"
-	"nullifiedsec.com/internal/strictjson"
+	"github.com/NullifiedSec/potato/internal/content"
+	"github.com/NullifiedSec/potato/internal/privacy"
+	"github.com/NullifiedSec/potato/internal/strictjson"
 )
 
 var kindReference = ast.NewNodeKind("AuthorReference")

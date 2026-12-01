@@ -6,9 +6,9 @@ import (
 	"net/http"
 	"sort"
 
-	"nullifiedsec.com/internal/content"
-	"nullifiedsec.com/internal/delivery"
-	"nullifiedsec.com/internal/hotcache"
+	"github.com/NullifiedSec/potato/internal/content"
+	"github.com/NullifiedSec/potato/internal/delivery"
+	"github.com/NullifiedSec/potato/internal/hotcache"
 )
 
 func servePacked(logger *slog.Logger, w http.ResponseWriter, r *http.Request, p *content.Packed, cache *hotcache.Cache, span content.Span, kind string) {

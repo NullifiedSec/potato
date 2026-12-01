@@ -4,10 +4,10 @@ import (
 	"bytes"
 	"context"
 	"github.com/a-h/templ"
-	"nullifiedsec.com/internal/content"
-	"nullifiedsec.com/internal/delivery"
-	"nullifiedsec.com/internal/privacy"
-	"nullifiedsec.com/internal/site/views"
+	"github.com/NullifiedSec/potato/internal/content"
+	"github.com/NullifiedSec/potato/internal/delivery"
+	"github.com/NullifiedSec/potato/internal/privacy"
+	"github.com/NullifiedSec/potato/internal/site/views"
 )
 
 func previewDocument(m Metadata, l LocaleSource, locale, dir string, source []byte) ([]byte, error) {

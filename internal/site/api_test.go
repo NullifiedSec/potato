@@ -9,9 +9,9 @@ import (
 	"testing"
 	"time"
 
-	"nullifiedsec.com/internal/api"
-	"nullifiedsec.com/internal/content"
-	"nullifiedsec.com/internal/privacy"
+	"github.com/NullifiedSec/potato/internal/api"
+	"github.com/NullifiedSec/potato/internal/content"
+	"github.com/NullifiedSec/potato/internal/privacy"
 )
 
 func TestAPI(t *testing.T) {

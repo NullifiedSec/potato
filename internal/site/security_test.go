@@ -6,7 +6,7 @@ import (
 	"net/http"
 	"net/http/httptest"
 	"net/url"
-	"nullifiedsec.com/internal/site/assets"
+	"github.com/NullifiedSec/potato/internal/site/assets"
 	"strings"
 	"testing"
 	"time"

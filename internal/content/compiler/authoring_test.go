@@ -2,7 +2,7 @@ package compiler
 
 import (
 	"github.com/yuin/goldmark/util"
-	"nullifiedsec.com/internal/privacy"
+	"github.com/NullifiedSec/potato/internal/privacy"
 	"strings"
 	"testing"
 )

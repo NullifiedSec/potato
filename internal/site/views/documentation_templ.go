@@ -10,9 +10,9 @@ import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
 import (
-	"nullifiedsec.com/internal/delivery"
-	documentation "nullifiedsec.com/internal/documentation"
-	"nullifiedsec.com/internal/privacy"
+	"github.com/NullifiedSec/potato/internal/delivery"
+	documentation "github.com/NullifiedSec/potato/internal/documentation"
+	"github.com/NullifiedSec/potato/internal/privacy"
 )
 
 func DocNavigation(c documentation.Catalog, current string) templ.Component {

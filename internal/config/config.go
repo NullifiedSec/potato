@@ -8,7 +8,7 @@ import (
 	"io"
 	"net"
 	"net/url"
-	"nullifiedsec.com/internal/strictjson"
+	"github.com/NullifiedSec/potato/internal/strictjson"
 	"os"
 	"path/filepath"
 	"regexp"

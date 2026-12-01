@@ -4,7 +4,7 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
-	"nullifiedsec.com/internal/content"
+	"github.com/NullifiedSec/potato/internal/content"
 	"testing"
 	"time"
 )

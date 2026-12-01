@@ -12,7 +12,7 @@ import (
 	"testing"
 	"time"
 
-	"nullifiedsec.com/internal/site/assets"
+	"github.com/NullifiedSec/potato/internal/site/assets"
 )
 
 func TestPublicationAwareMedia(t *testing.T) {

@@ -6,9 +6,9 @@ package app
 import (
 	"github.com/a-h/templ"
 	"net/http"
-	"nullifiedsec.com/internal/application"
-	"nullifiedsec.com/internal/delivery"
-	"nullifiedsec.com/internal/site/views"
+	"github.com/NullifiedSec/potato/internal/application"
+	"github.com/NullifiedSec/potato/internal/delivery"
+	"github.com/NullifiedSec/potato/internal/site/views"
 	"time"
 )
 

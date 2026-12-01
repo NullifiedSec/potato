@@ -1,6 +1,6 @@
 package hotcache
 
-import "nullifiedsec.com/internal/admission"
+import "github.com/NullifiedSec/potato/internal/admission"
 
 // Retained cache charge is added back to the measured headroom to avoid
 // immediately evicting the cache merely because it occupies its own budget.

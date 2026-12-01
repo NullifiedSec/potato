@@ -1,8 +1,8 @@
-# nullifiedsec.com — engine foundation
+# Potato — native web engine
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for accepted direction and qualification requirements, and [PROGRESS.md](PROGRESS.md) for implemented slices and remaining work.
 
-This is a development fixture, not the portfolio design or a production-ready engine. Go 1.26+, Node/npm for build-time math, and access to pinned Go/npm dependencies are needed for a fresh build. Production needs only the compiled executable. The default listener is loopback-only.
+Potato is a Go-native web framework with a self-rendered documentation portal. Its default app is a framework reference fixture, not a production certification. Go 1.26+, Node/npm for build-time math, and access to pinned Go/npm dependencies are needed for a fresh build. Production needs only the compiled executable. The default listener is loopback-only.
 
 ```sh
 make math-tools

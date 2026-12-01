@@ -18,9 +18,9 @@ import (
 	"sync"
 	"time"
 
-	"nullifiedsec.com/internal/admission"
-	"nullifiedsec.com/internal/observability"
-	"nullifiedsec.com/internal/site"
+	"github.com/NullifiedSec/potato/internal/admission"
+	"github.com/NullifiedSec/potato/internal/observability"
+	"github.com/NullifiedSec/potato/internal/site"
 )
 
 const historyCapacity = 60

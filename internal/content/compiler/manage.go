@@ -8,7 +8,7 @@ import (
 	"strings"
 	"time"
 
-	"nullifiedsec.com/internal/content"
+	"github.com/NullifiedSec/potato/internal/content"
 )
 
 func articleDir(root, id string) (string, error) {

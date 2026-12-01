@@ -1,6 +1,6 @@
 package site
 
-import "nullifiedsec.com/internal/hotcache"
+import "github.com/NullifiedSec/potato/internal/hotcache"
 
 type GateStats struct {
 	Limit int `json:"limit"`

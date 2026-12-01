@@ -1,4 +1,4 @@
-module nullifiedsec.com
+module github.com/NullifiedSec/potato
 
 go 1.26.0
 

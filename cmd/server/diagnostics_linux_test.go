@@ -14,7 +14,7 @@ import (
 	"testing"
 	"time"
 
-	"nullifiedsec.com/internal/site"
+	"github.com/NullifiedSec/potato/internal/site"
 )
 
 func TestDiagnosticHistory(t *testing.T) {

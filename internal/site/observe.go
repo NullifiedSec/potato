@@ -4,7 +4,7 @@ import (
 	"net/http"
 	"time"
 
-	"nullifiedsec.com/internal/observability"
+	"github.com/NullifiedSec/potato/internal/observability"
 )
 
 // statusWriter tracks the final committed status without buffering response

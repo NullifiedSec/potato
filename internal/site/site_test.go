@@ -13,9 +13,9 @@ import (
 	"testing"
 	"time"
 
-	"nullifiedsec.com/internal/delivery"
-	"nullifiedsec.com/internal/site/assets"
-	"nullifiedsec.com/internal/site/catalog"
+	"github.com/NullifiedSec/potato/internal/delivery"
+	"github.com/NullifiedSec/potato/internal/site/assets"
+	"github.com/NullifiedSec/potato/internal/site/catalog"
 )
 
 func testHandler() http.Handler {

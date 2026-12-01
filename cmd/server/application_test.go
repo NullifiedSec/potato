@@ -16,9 +16,9 @@ import (
 	"time"
 
 	"github.com/a-h/templ"
-	"nullifiedsec.com/internal/app"
-	"nullifiedsec.com/internal/application"
-	"nullifiedsec.com/internal/delivery"
+	"github.com/NullifiedSec/potato/internal/app"
+	"github.com/NullifiedSec/potato/internal/application"
+	"github.com/NullifiedSec/potato/internal/delivery"
 )
 
 func fixtureConfig(t *testing.T) (string, string) {

@@ -5,7 +5,7 @@ package main
 import (
 	"context"
 	"fmt"
-	"nullifiedsec.com/internal/site"
+	"github.com/NullifiedSec/potato/internal/site"
 )
 
 func startDiagnostics(_ context.Context, _ string, _ *site.Service) (func() error, error) {

@@ -325,3 +325,7 @@ Local project at /home/nullifiedsec/Documents/nullifiedsec.com. Private GitHub o
 ## Mascot — 2026-11-25
 
 Official POTATOTEST++ mascot adopted at the user’s request: potatotest/mascot.svg. Original inline artwork from the milestone 7 report, unchanged geometry and colors; standalone SVG namespace and accessibility metadata added. Linked in docs/POTATOTEST.md.
+
+## Repository separation
+
+Framework history and launch-gate work preserved in the dedicated Potato repository. Historical absolute paths and qualification hashes refer to the original workspace; the local module is now github.com/NullifiedSec/potato. The personal site will consume a pinned source revision, not duplicate the engine.

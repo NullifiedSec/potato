@@ -4,7 +4,7 @@ import (
 	"context"
 	"github.com/a-h/templ"
 	"net/url"
-	"nullifiedsec.com/internal/delivery"
+	"github.com/NullifiedSec/potato/internal/delivery"
 )
 
 type searchPreferences struct{ query, view string }

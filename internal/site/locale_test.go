@@ -3,8 +3,8 @@ package site
 import (
 	"net/http/httptest"
 	"net/url"
-	"nullifiedsec.com/internal/delivery"
-	"nullifiedsec.com/internal/privacy"
+	"github.com/NullifiedSec/potato/internal/delivery"
+	"github.com/NullifiedSec/potato/internal/privacy"
 	"strings"
 	"testing"
 )

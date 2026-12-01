@@ -5,9 +5,9 @@ import (
 	"net/url"
 	"strings"
 
-	"nullifiedsec.com/internal/content"
-	"nullifiedsec.com/internal/delivery"
-	"nullifiedsec.com/internal/privacy"
+	"github.com/NullifiedSec/potato/internal/content"
+	"github.com/NullifiedSec/potato/internal/delivery"
+	"github.com/NullifiedSec/potato/internal/privacy"
 )
 
 func requestedLocale(r *http.Request) (string, bool) {

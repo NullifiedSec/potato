@@ -8,7 +8,7 @@ import (
 	"io"
 	"sync"
 
-	"nullifiedsec.com/internal/content"
+	"github.com/NullifiedSec/potato/internal/content"
 )
 
 const MaxItemBytes = 64 << 10

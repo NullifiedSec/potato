@@ -9,11 +9,11 @@ import (
 	"sync"
 	"time"
 
-	"nullifiedsec.com/internal/admission"
-	"nullifiedsec.com/internal/config"
-	"nullifiedsec.com/internal/content"
-	"nullifiedsec.com/internal/hotcache"
-	"nullifiedsec.com/internal/routing"
+	"github.com/NullifiedSec/potato/internal/admission"
+	"github.com/NullifiedSec/potato/internal/config"
+	"github.com/NullifiedSec/potato/internal/content"
+	"github.com/NullifiedSec/potato/internal/hotcache"
+	"github.com/NullifiedSec/potato/internal/routing"
 )
 
 // A generation owns its immutable bundle, route closures, file descriptor

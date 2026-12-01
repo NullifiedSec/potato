@@ -7,7 +7,7 @@ import (
 	"sync"
 	"time"
 
-	"nullifiedsec.com/internal/content"
+	"github.com/NullifiedSec/potato/internal/content"
 )
 
 const maxSitemapCacheBytes = 256 << 10

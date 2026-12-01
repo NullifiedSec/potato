@@ -5,8 +5,8 @@ import (
 	"github.com/andybalholm/brotli"
 	"io"
 	"net/http/httptest"
-	"nullifiedsec.com/internal/delivery"
-	"nullifiedsec.com/internal/privacy"
+	"github.com/NullifiedSec/potato/internal/delivery"
+	"github.com/NullifiedSec/potato/internal/privacy"
 	"strings"
 	"testing"
 )

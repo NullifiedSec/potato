@@ -9,8 +9,8 @@ import (
 
 	"github.com/a-h/templ"
 	"github.com/yuin/goldmark/util"
-	"nullifiedsec.com/internal/site/views"
-	"nullifiedsec.com/internal/strictjson"
+	"github.com/NullifiedSec/potato/internal/site/views"
+	"github.com/NullifiedSec/potato/internal/strictjson"
 )
 
 // Trusted compile-time components share one decode/validate/index/render

@@ -11,7 +11,7 @@ import (
 	"strings"
 	"testing"
 
-	"nullifiedsec.com/internal/content"
+	"github.com/NullifiedSec/potato/internal/content"
 )
 
 func testPNG(t *testing.T) []byte {

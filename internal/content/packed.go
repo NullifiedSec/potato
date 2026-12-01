@@ -11,8 +11,8 @@ import (
 	"sort"
 	"strings"
 
-	"nullifiedsec.com/internal/delivery"
-	"nullifiedsec.com/internal/privacy"
+	"github.com/NullifiedSec/potato/internal/delivery"
+	"github.com/NullifiedSec/potato/internal/privacy"
 )
 
 const PackMagic = "POTPACK1"

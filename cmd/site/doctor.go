@@ -3,8 +3,8 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"nullifiedsec.com/internal/app"
-	"nullifiedsec.com/internal/content/compiler"
+	"github.com/NullifiedSec/potato/internal/app"
+	"github.com/NullifiedSec/potato/internal/content/compiler"
 	"os"
 	"os/exec"
 )

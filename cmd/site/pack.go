@@ -7,8 +7,8 @@ import (
 	"os"
 	"path/filepath"
 
-	"nullifiedsec.com/internal/content"
-	"nullifiedsec.com/internal/content/compiler"
+	"github.com/NullifiedSec/potato/internal/content"
+	"github.com/NullifiedSec/potato/internal/content/compiler"
 )
 
 // The default worker compiles one article (all of its translations) at a time.

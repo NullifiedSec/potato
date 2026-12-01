@@ -1,7 +1,7 @@
 package compiler
 
 import (
-	"nullifiedsec.com/internal/content"
+	"github.com/NullifiedSec/potato/internal/content"
 	"os"
 	"path/filepath"
 	"reflect"

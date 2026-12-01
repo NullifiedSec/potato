@@ -8,7 +8,7 @@ import (
 	"sort"
 	"strings"
 
-	"nullifiedsec.com/internal/content"
+	"github.com/NullifiedSec/potato/internal/content"
 )
 
 type imageCandidate struct {

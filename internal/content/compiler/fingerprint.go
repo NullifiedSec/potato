@@ -10,7 +10,7 @@ import (
 	"os"
 	"path/filepath"
 
-	"nullifiedsec.com/internal/content"
+	"github.com/NullifiedSec/potato/internal/content"
 )
 
 // Fingerprint conservatively hashes public-capable source trees. Draft-like

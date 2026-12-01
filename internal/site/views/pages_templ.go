@@ -10,10 +10,10 @@ import "github.com/a-h/templ"
 import templruntime "github.com/a-h/templ/runtime"
 
 import (
-	"nullifiedsec.com/internal/content"
-	"nullifiedsec.com/internal/delivery"
-	"nullifiedsec.com/internal/privacy"
-	"nullifiedsec.com/internal/site/assets"
+	"github.com/NullifiedSec/potato/internal/content"
+	"github.com/NullifiedSec/potato/internal/delivery"
+	"github.com/NullifiedSec/potato/internal/privacy"
+	"github.com/NullifiedSec/potato/internal/site/assets"
 )
 
 func Layout(title string, profile delivery.Profile) templ.Component {

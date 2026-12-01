@@ -15,9 +15,9 @@ import (
 	"testing"
 	"time"
 
-	"nullifiedsec.com/internal/content"
-	"nullifiedsec.com/internal/content/compiler"
-	"nullifiedsec.com/internal/privacy"
+	"github.com/NullifiedSec/potato/internal/content"
+	"github.com/NullifiedSec/potato/internal/content/compiler"
+	"github.com/NullifiedSec/potato/internal/privacy"
 )
 
 func TestResponsivePackedDelivery(t *testing.T) {

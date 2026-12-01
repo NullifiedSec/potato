@@ -8,12 +8,12 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"nullifiedsec.com/internal/content"
-	"nullifiedsec.com/internal/delivery"
-	"nullifiedsec.com/internal/hotcache"
-	"nullifiedsec.com/internal/privacy"
-	"nullifiedsec.com/internal/routing"
-	"nullifiedsec.com/internal/site/views"
+	"github.com/NullifiedSec/potato/internal/content"
+	"github.com/NullifiedSec/potato/internal/delivery"
+	"github.com/NullifiedSec/potato/internal/hotcache"
+	"github.com/NullifiedSec/potato/internal/privacy"
+	"github.com/NullifiedSec/potato/internal/routing"
+	"github.com/NullifiedSec/potato/internal/site/views"
 )
 
 func compiledContent() *content.Bundle {

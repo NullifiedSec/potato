@@ -12,7 +12,7 @@ import (
 
 	"github.com/a-h/templ"
 	"github.com/yuin/goldmark/util"
-	"nullifiedsec.com/internal/site/views"
+	"github.com/NullifiedSec/potato/internal/site/views"
 )
 
 type heading struct {

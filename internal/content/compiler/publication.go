@@ -10,7 +10,7 @@ import (
 	"strings"
 	"time"
 
-	"nullifiedsec.com/internal/content"
+	"github.com/NullifiedSec/potato/internal/content"
 )
 
 // Plan is a metadata-only projection, with an explicit clock. It does not

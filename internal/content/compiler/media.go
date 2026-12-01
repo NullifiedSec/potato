@@ -13,7 +13,7 @@ import (
 	"regexp"
 	"strings"
 
-	"nullifiedsec.com/internal/content"
+	"github.com/NullifiedSec/potato/internal/content"
 )
 
 const maxImageBytes = 8 << 20

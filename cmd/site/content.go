@@ -11,8 +11,8 @@ import (
 	"strings"
 	"time"
 
-	"nullifiedsec.com/internal/content"
-	"nullifiedsec.com/internal/content/compiler"
+	"github.com/NullifiedSec/potato/internal/content"
+	"github.com/NullifiedSec/potato/internal/content/compiler"
 )
 
 func contentCommand(args []string) error {

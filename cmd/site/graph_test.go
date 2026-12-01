@@ -7,8 +7,8 @@ import (
 	"path/filepath"
 	"testing"
 
-	"nullifiedsec.com/internal/application"
-	"nullifiedsec.com/internal/content/compiler"
+	"github.com/NullifiedSec/potato/internal/application"
+	"github.com/NullifiedSec/potato/internal/content/compiler"
 )
 
 func TestArticleGraphMatchesCompiler(t *testing.T) {

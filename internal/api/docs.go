@@ -8,8 +8,8 @@ import (
 	"os"
 	"strconv"
 
-	"nullifiedsec.com/internal/privacy"
-	"nullifiedsec.com/internal/routing"
+	"github.com/NullifiedSec/potato/internal/privacy"
+	"github.com/NullifiedSec/potato/internal/routing"
 	"strings"
 )
 

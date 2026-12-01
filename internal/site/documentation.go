@@ -8,13 +8,13 @@ import (
 	"time"
 	"unicode/utf8"
 
-	"nullifiedsec.com/internal/content"
-	"nullifiedsec.com/internal/delivery"
-	documentation "nullifiedsec.com/internal/documentation"
-	"nullifiedsec.com/internal/privacy"
-	"nullifiedsec.com/internal/routing"
-	"nullifiedsec.com/internal/site/views"
-	"nullifiedsec.com/internal/strictjson"
+	"github.com/NullifiedSec/potato/internal/content"
+	"github.com/NullifiedSec/potato/internal/delivery"
+	documentation "github.com/NullifiedSec/potato/internal/documentation"
+	"github.com/NullifiedSec/potato/internal/privacy"
+	"github.com/NullifiedSec/potato/internal/routing"
+	"github.com/NullifiedSec/potato/internal/site/views"
+	"github.com/NullifiedSec/potato/internal/strictjson"
 )
 
 func compiledDocumentation() *documentation.Artifact {

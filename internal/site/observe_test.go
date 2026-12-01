@@ -9,7 +9,7 @@ import (
 	"testing"
 	"time"
 
-	"nullifiedsec.com/internal/observability"
+	"github.com/NullifiedSec/potato/internal/observability"
 )
 
 func TestStatusAndReadiness(t *testing.T) {

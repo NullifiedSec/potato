@@ -4,7 +4,7 @@ import (
 	"io"
 	"log/slog"
 	"net/http/httptest"
-	"nullifiedsec.com/internal/config"
+	"github.com/NullifiedSec/potato/internal/config"
 	"strings"
 	"testing"
 )

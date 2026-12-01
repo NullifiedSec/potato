@@ -9,8 +9,8 @@ import (
 	"os/signal"
 	"syscall"
 
-	"nullifiedsec.com/internal/config"
-	"nullifiedsec.com/internal/site"
+	"github.com/NullifiedSec/potato/internal/config"
+	"github.com/NullifiedSec/potato/internal/site"
 )
 
 // Only the operator with OS signal/file permissions can request activation.

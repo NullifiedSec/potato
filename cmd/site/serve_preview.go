@@ -18,7 +18,7 @@ import (
 	"syscall"
 	"time"
 
-	"nullifiedsec.com/internal/content/compiler"
+	"github.com/NullifiedSec/potato/internal/content/compiler"
 )
 
 func previewAddress(address string) error {

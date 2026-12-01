@@ -6,8 +6,8 @@ import (
 	"time"
 
 	"github.com/a-h/templ"
-	"nullifiedsec.com/internal/content"
-	"nullifiedsec.com/internal/privacy"
+	"github.com/NullifiedSec/potato/internal/content"
+	"github.com/NullifiedSec/potato/internal/privacy"
 )
 
 type metadataKey struct{}

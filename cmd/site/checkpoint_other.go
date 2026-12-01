@@ -4,7 +4,7 @@ package main
 
 import (
 	"fmt"
-	"nullifiedsec.com/internal/content"
+	"github.com/NullifiedSec/potato/internal/content"
 	"os"
 	"strings"
 )

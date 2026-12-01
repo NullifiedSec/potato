@@ -8,9 +8,9 @@ import (
 	"testing"
 
 	"github.com/andybalholm/brotli"
-	"nullifiedsec.com/internal/delivery"
-	"nullifiedsec.com/internal/privacy"
-	"nullifiedsec.com/internal/site/assets"
+	"github.com/NullifiedSec/potato/internal/delivery"
+	"github.com/NullifiedSec/potato/internal/privacy"
+	"github.com/NullifiedSec/potato/internal/site/assets"
 )
 
 func TestBrotliDelivery(t *testing.T) {

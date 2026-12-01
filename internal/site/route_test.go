@@ -3,8 +3,8 @@ package site
 import (
 	"io"
 	"log/slog"
-	"nullifiedsec.com/internal/config"
-	"nullifiedsec.com/internal/routing"
+	"github.com/NullifiedSec/potato/internal/config"
+	"github.com/NullifiedSec/potato/internal/routing"
 	"strings"
 	"testing"
 )

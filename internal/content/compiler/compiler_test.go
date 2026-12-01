@@ -11,7 +11,7 @@ import (
 	"testing"
 	"time"
 
-	"nullifiedsec.com/internal/content"
+	"github.com/NullifiedSec/potato/internal/content"
 )
 
 func writeFixture(t *testing.T, root, id, meta, source string) {
