@@ -23,6 +23,7 @@ import (
 	"nullifiedsec.com/internal/config"
 	"nullifiedsec.com/internal/content"
 	"nullifiedsec.com/internal/delivery"
+	documentation "nullifiedsec.com/internal/documentation"
 	"nullifiedsec.com/internal/hotcache"
 	"nullifiedsec.com/internal/observability"
 	"nullifiedsec.com/internal/privacy"
@@ -32,7 +33,7 @@ import (
 	"nullifiedsec.com/internal/site/views"
 )
 
-//go:embed generated/*-*.html generated/*-*.html.gz generated/intro.html generated/*.css generated/*.css.gz generated/*.html.br generated/*.css.br generated/content.json
+//go:embed generated/*-*.html generated/*-*.html.gz generated/intro.html generated/*.css generated/*.css.gz generated/*.html.br generated/*.css.br generated/content.json generated/documentation.json
 var artifacts embed.FS
 
 type representation struct{ identity, gzip, br []byte }
@@ -71,6 +72,7 @@ type Service struct {
 	ready      atomic.Bool
 	versions   *snapshots
 	definition application.Definition
+	docs       *documentation.Artifact
 }
 
 func (s *Service) RunResources(ctx context.Context, logger *slog.Logger) {
@@ -170,7 +172,7 @@ func newApplicationService(logger *slog.Logger, now func() time.Time, origin str
 	if err := config.ValidateOrigin(origin); err != nil {
 		panic(err)
 	}
-	service := &Service{Metrics: observability.New(time.Now()), Admission: budget, definition: definition}
+	service := &Service{Metrics: observability.New(time.Now()), Admission: budget, definition: definition, docs: compiledDocumentation()}
 	g := &generation{packed: packed, serial: 1}
 	if len(caches) > 0 {
 		g.cache = caches[0]
@@ -236,6 +238,7 @@ func (service *Service) buildGeneration(logger *slog.Logger, now func() time.Tim
 		}
 	})
 	registerContent(mux, logger, now, seo, bundle, packed, cache)
+	registerDocumentation(mux, logger, service.docs)
 	mux.Must(route("engine.readyz", "GET /readyz", routing.Probe, false), func(w http.ResponseWriter, r *http.Request) {
 		if !service.ready.Load() {
 			http.Error(w, "Not ready", http.StatusServiceUnavailable)

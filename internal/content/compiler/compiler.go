@@ -335,7 +335,7 @@ func markdownProfile(source []byte, dialect string, media *mediaResolver, termin
 	return markdownMode(source, dialect, media, terminal, privacy.Standard)
 }
 
-func markdownMode(source []byte, dialect string, media *mediaResolver, terminal bool, mode privacy.Mode) ([]byte, []string, error) {
+func markdownMode(source []byte, dialect string, media *mediaResolver, terminal bool, mode privacy.Mode, docLinks ...map[string]bool) ([]byte, []string, error) {
 	r := &richRenderer{media: media, terminal: terminal, mode: mode, advancedEnabled: dialect == "rich" || dialect == "academic" || dialect == "mdx", mdxEnabled: dialect == "mdx"}
 	opts := []goldmark.Option{goldmark.WithParserOptions(parser.WithAutoHeadingID()), goldmark.WithRendererOptions(renderer.WithNodeRenderers(util.Prioritized(r, 100)))}
 	switch dialect {
@@ -421,7 +421,24 @@ func markdownMode(source []byte, dialect string, media *mediaResolver, terminal 
 					}
 				}
 			}
+		case *ast.AutoLink:
+			if len(docLinks) > 0 {
+				return ast.WalkStop, fmt.Errorf("documentation autolinks are unsupported; use sibling links")
+			}
 		case *ast.Link:
+			if len(docLinks) > 0 {
+				u, err := url.Parse(string(t.Destination))
+				if err != nil || u.IsAbs() || u.Host != "" || u.RawQuery != "" || u.ForceQuery || u.RawPath != "" {
+					return ast.WalkStop, fmt.Errorf("documentation links must be sibling page IDs or local anchors")
+				}
+				if u.Path != "" {
+					if !docLinks[0][u.Path] {
+						return ast.WalkStop, fmt.Errorf("unknown documentation link %q", u.Path)
+					}
+					u.Path = privacy.Path(mode, "/docs/"+u.Path)
+					t.Destination = []byte(u.String())
+				}
+			}
 			if mode != privacy.Standard && media != nil {
 				// Preserve anchors, external links and explicit user navigation;
 				// scope relative application links to the active privacy mode.
@@ -448,6 +465,9 @@ func markdownMode(source []byte, dialect string, media *mediaResolver, terminal 
 			}
 			terms = append(terms, content.TokensFor(locale, t.value.text)...)
 		case *authorRef:
+			if len(docLinks) > 0 && !t.cite {
+				return ast.WalkStop, fmt.Errorf("documentation uses explicit sibling links, not blog wikilinks")
+			}
 			if !t.cite {
 				terms = append(terms, content.TokensFor(locale, t.label)...)
 			}

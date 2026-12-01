@@ -16,6 +16,7 @@ import (
 	"nullifiedsec.com/internal/buildcompress"
 	"nullifiedsec.com/internal/content/compiler"
 	"nullifiedsec.com/internal/delivery"
+	documentation "nullifiedsec.com/internal/documentation"
 	"nullifiedsec.com/internal/privacy"
 	"nullifiedsec.com/internal/site/assets"
 	"nullifiedsec.com/internal/site/catalog"
@@ -93,6 +94,34 @@ func generateGraph(force, plan bool) error {
 	if err != nil {
 		return err
 	}
+	docRoot := "documentation"
+	docFP, err := compiler.DocumentationFingerprint(docRoot)
+	if err != nil {
+		return err
+	}
+	docPath := filepath.Join(dir, "documentation.json")
+	nodes = append(nodes, buildNode{ID: "documentation", Key: digestParts("documentation-v1", tool, math, docFP), Outputs: []string{docPath}, build: func() error {
+		artifact, fp, err := compiler.CompileDocumentation(docRoot)
+		if err != nil {
+			return err
+		}
+		after, err := compiler.DocumentationFingerprint(docRoot)
+		if err != nil || after != docFP || fp != docFP {
+			return fmt.Errorf("documentation sources changed during generation")
+		}
+		actual, err := compiler.MathFingerprint()
+		if err != nil || actual != math {
+			return fmt.Errorf("math tools changed during documentation generation")
+		}
+		raw, err := json.Marshal(artifact)
+		if err != nil {
+			return err
+		}
+		if len(raw) > documentation.MaxBytes {
+			return fmt.Errorf("documentation artifact exceeds size limit")
+		}
+		return writeAtomic(docPath, raw)
+	}})
 	var outputs []string
 	for _, n := range nodes {
 		for _, p := range n.Outputs {
@@ -150,6 +179,9 @@ func generateGraph(force, plan bool) error {
 	actual, err := compiler.MathFingerprint()
 	if err != nil || actual != math {
 		return fmt.Errorf("math tools changed during generation; retry")
+	}
+	if after, err := compiler.DocumentationFingerprint(docRoot); err != nil || after != docFP {
+		return fmt.Errorf("documentation changed during generation; retry")
 	}
 	// Keep state only for the current graph. Obsolete cache files are private,
 	// intentionally never silently deleted.

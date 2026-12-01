@@ -83,6 +83,7 @@ templ Home(profile delivery.Profile) {
 	@Layout("Engine foundation — SSG", profile) {
 		@Intro()
 		<p>This document was rendered during the build.</p>
+        <p><a href={ templ.URL(privacy.Link(ctx,"/docs")) }>Potato documentation</a></p>
 	}
 }
 

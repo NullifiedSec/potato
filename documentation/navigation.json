@@ -1,0 +1,7 @@
+{
+  "sections": [
+    {"title":"Start here","pages":[{"id":"introduction","title":"Introduction"},{"id":"quickstart","title":"Quickstart"}]},
+    {"title":"Engine","pages":[{"id":"rendering","title":"Rendering and privacy"},{"id":"publishing","title":"Content and publishing"},{"id":"resources","title":"Resource management"}]},
+    {"title":"Reference","pages":[{"id":"components","title":"Native component examples"},{"id":"api","title":"REST API and Scalar"},{"id":"qualification","title":"POTATOTEST++ and qualification"}]}
+  ]
+}

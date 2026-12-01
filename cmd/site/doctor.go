@@ -33,6 +33,8 @@ func doctor() error {
 	add("math tools", err)
 	_, err = compiler.Fingerprint("content/blogs")
 	add("content source fingerprint", err)
+	_, err = compiler.DocumentationFingerprint("documentation")
+	add("documentation source fingerprint", err)
 	enc := json.NewEncoder(os.Stdout)
 	enc.SetIndent("", "  ")
 	if err = enc.Encode(checks); err != nil {

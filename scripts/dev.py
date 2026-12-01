@@ -17,7 +17,7 @@ SKIP={"generated","node_modules","__pycache__"}
 def fingerprint(root):
     h=hashlib.sha256()
     paths=[root/"go.mod",root/"go.sum",root/"Makefile"]
-    for folder in ("cmd","internal","content","tools/math"):
+    for folder in ("cmd","internal","content","documentation","tools/math"):
         for parent,dirs,files in os.walk(root/folder,followlinks=False):
             dirs[:]=sorted(d for d in dirs if d not in SKIP)
             for name in sorted(files):

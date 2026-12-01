@@ -1,0 +1,95 @@
+package views
+
+import (
+ documentation "nullifiedsec.com/internal/documentation"
+ "nullifiedsec.com/internal/delivery"
+ "nullifiedsec.com/internal/privacy"
+)
+
+templ DocNavigation(c documentation.Catalog,current string) {
+ <nav aria-label="Documentation tools">
+  <a href={ templ.URL(privacy.Link(ctx,"/docs")) }>Documentation home</a>
+  <a href={ templ.URL(privacy.Link(ctx,"/docs/search")) }>Search docs</a>
+ </nav>
+ <aside aria-label="Documentation sections">
+  for _,section:=range c.Sections {
+   <p><strong>{ section.Title }</strong></p>
+   <ul>
+    for _,p:=range section.Pages {
+     <li>
+      if p.ID==current {
+       <a aria-current="page" href={ templ.URL(privacy.Link(ctx,"/docs/"+p.ID)) }>{ p.Title }</a>
+      } else {
+       <a href={ templ.URL(privacy.Link(ctx,"/docs/"+p.ID)) }>{ p.Title }</a>
+      }
+     </li>
+    }
+   </ul>
+  }
+ </aside>
+}
+
+templ DocumentationPage(profile delivery.Profile,c documentation.Catalog,p documentation.Page,body templ.Component) {
+ @Document(p.Title+" — Potato documentation",profile,"en") {
+  @DocNavigation(c,p.ID)
+  <article>
+   <h1>{ p.Title }</h1>
+   @body
+  </article>
+  @DocNeighbors(c,p.ID)
+  @DocPrivacy(p.ID)
+ }
+}
+
+templ DocNeighbors(c documentation.Catalog,id string) {
+ <nav aria-label="Previous and next documentation page">
+  {{ previous,next:=c.Neighbors(id) }}
+  if previous!=nil {
+   <a rel="prev" href={ templ.URL(privacy.Link(ctx,"/docs/"+previous.ID)) }>Previous: { previous.Title }</a>
+  }
+  if next!=nil {
+   <a rel="next" href={ templ.URL(privacy.Link(ctx,"/docs/"+next.ID)) }>Next: { next.Title }</a>
+  }
+ </nav>
+}
+
+templ DocPrivacy(id string) {
+ <nav aria-label="Documentation privacy mode">
+  <a href={ templ.URL("/docs"+docSuffix(id)) }>Standard docs</a>
+  <a href={ templ.URL("/private/docs"+docSuffix(id)) }>Private docs</a>
+  <a href={ templ.URL("/strict/docs"+docSuffix(id)) }>Strict docs</a>
+ </nav>
+}
+
+func docSuffix(id string)string{if id==""{return ""};return "/"+id}
+
+type DocResult struct{Title,ID string}
+
+templ DocumentationIndex(profile delivery.Profile,c documentation.Catalog,results []DocResult,query string,searched bool) {
+ @Document("Potato documentation",profile,"en") {
+  <h1>Potato documentation</h1>
+  <p>Build, publish and qualify a native web engine. Rendered by Potato itself.</p>
+  <form action={ templ.URL(privacy.Link(ctx,"/docs/search")) } method="get">
+   <label for="doc-query">Search documentation</label>
+   <input id="doc-query" name="q" type="search" maxlength="256" value={ query }/>
+   if SearchView(ctx)!="" {
+    <input type="hidden" name="view" value={ SearchView(ctx) }/>
+   }
+   <button type="submit">Search</button>
+  </form>
+  if searched {
+   <h2>Search results</h2>
+   if len(results)==0 {
+    <p>No matching documentation pages.</p>
+   } else {
+    <ul>
+     for _,result:=range results {
+      <li><a href={ templ.URL(privacy.Link(ctx,"/docs/"+result.ID)) }>{ result.Title }</a></li>
+     }
+    </ul>
+   }
+  }
+  @DocNavigation(c,"")
+  @DocPrivacy("")
+ }
+}

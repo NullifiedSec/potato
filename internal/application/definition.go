@@ -73,7 +73,7 @@ func validPagePath(pattern string) bool {
 	}
 	parts := strings.Split(strings.TrimPrefix(path, "/"), "/")
 	switch parts[0] {
-	case "api", "assets", "blog", "healthz", "readyz", "status", "robots", "sitemap", "private", "strict", "preferences":
+	case "docs", "api", "assets", "blog", "healthz", "readyz", "status", "robots", "sitemap", "private", "strict", "preferences":
 		return false
 	}
 	for _, locale := range content.Locales() {
