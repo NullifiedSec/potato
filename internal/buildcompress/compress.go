@@ -20,7 +20,14 @@ func Encode(data []byte) (gz, br []byte, err error) {
 	if err = z.Close(); err != nil {
 		return nil, nil, err
 	}
-	w := brotli.NewWriterLevel(&b, 11)
+	// Quality 11 is worthwhile for small pages, but the high-quality
+	// encoder's allocation churn dominates large article compilation.
+	// Keep small representations byte-compatible with prior releases.
+	quality := 11
+	if len(data) >= 64<<10 {
+		quality = 6
+	}
+	w := brotli.NewWriterLevel(&b, quality)
 	if _, err = w.Write(data); err != nil {
 		return nil, nil, err
 	}

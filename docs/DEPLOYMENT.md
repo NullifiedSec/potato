@@ -29,3 +29,7 @@ Build away from production, verify checksums and exact candidate, stage immutabl
 ### Content-only live activation
 
 The restart procedure above remains the default and applies to executable/legacy JSON changes. Opt-in Linux packed content supports SIGHUP after atomically editing the trusted config; see [publishing workflow](PUBLISHING.md#live-activation-linux-packed-content). The example systemd unit has no automatic ExecReload. Do not signal unrelated processes or use SIGHUP unless the running config enabled liveReload. No unit installation or production activation has been performed.
+
+## Local candidate ingress qualification
+
+The example Caddyfile now rejects credential-header nominations and invalid raw query syntax before proxy normalization. Local Caddy 2.11.7 and independent recorder checks passed; public TLS, HSTS, CDN and actual host configuration remain unqualified. See [launch gates](LAUNCH-GATES.md).

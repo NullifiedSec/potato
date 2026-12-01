@@ -1,6 +1,17 @@
 # Replace example.com only when the operator explicitly approves deployment.
 example.com {
-	# Do not enable request access logs or automatic response compression.
-	# The origin selects representations and cache policy itself.
-	reverse_proxy 127.0.0.1:8080
+	# Reject credential nominations before the proxy removes hop-by-hop fields.
+	# Reject malformed raw queries before any normalization, even on static routes.
+	route {
+		@badConnection header_regexp Connection "(?i)(^|,)[\t ]*(cookie|authorization|proxy-authorization)[\t ]*(,|$)"
+		@badQuery vars_regexp {http.request.uri.query} ;|%($|[^0-9a-fA-F]|[0-9a-fA-F]($|[^0-9a-fA-F]))
+		header @badConnection Cache-Control no-store
+		respond @badConnection 400
+		header @badQuery Cache-Control no-store
+		respond @badQuery 400
+
+		# No access logs or response compression/cache overrides.
+		# The origin selects representations and cache policy itself.
+		reverse_proxy 127.0.0.1:8080
+	}
 }

@@ -33,3 +33,32 @@ func TestEncodeDeterministic(t *testing.T) {
 		}
 	}
 }
+
+func TestLargeRepresentationCompression(t *testing.T) {
+	for _, size := range []int{(64 << 10) - 1, 64 << 10, 96 << 10} {
+		data := bytes.Repeat([]byte("Potato native documentation and article content. "), size/16+1)[:size]
+		_, compressed, err := Encode(data)
+		if err != nil {
+			t.Fatal(err)
+		}
+		decoded, err := io.ReadAll(brotli.NewReader(bytes.NewReader(compressed)))
+		if err != nil || !bytes.Equal(decoded, data) {
+			t.Fatal("large representation round trip", err)
+		}
+		quality := 11
+		if size >= 64<<10 {
+			quality = 6
+		}
+		var expected bytes.Buffer
+		w := brotli.NewWriterLevel(&expected, quality)
+		if _, err = w.Write(data); err != nil {
+			t.Fatal(err)
+		}
+		if err = w.Close(); err != nil {
+			t.Fatal(err)
+		}
+		if !bytes.Equal(compressed, expected.Bytes()) {
+			t.Fatal("unexpected quality at boundary", size)
+		}
+	}
+}

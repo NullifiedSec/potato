@@ -24,7 +24,7 @@ async function check(name,fn){
  try{const detail=await fn();results.checks.push({name,passed:true,detail});console.log('PASS',name,JSON.stringify(detail??''))}
  catch(err){results.checks.push({name,passed:false,error:String(err)});console.log('FAIL',name,String(err))}
 }
-const routes=['/strict/en/blog/engine-fixture','/strict/en/blog/rich-fixture','/strict/bn/blog/engine-fixture','/strict/ar/blog/engine-fixture','/strict/en/search?q=markdown'];
+const routes=['/strict/en/blog/engine-fixture','/strict/en/blog/rich-fixture','/strict/bn/blog/engine-fixture','/strict/ar/blog/engine-fixture','/strict/en/search?q=markdown','/strict/docs/components','/strict/docs/search?q=adaptive'];
 async function context(opts={},blocked=[]){
  const ctx=await browser.newContext({viewport:{width:320,height:800},...opts});
  const external=[];
@@ -103,6 +103,28 @@ try{
    await page.keyboard.press('Enter');
    assert.equal(await page.evaluate(()=>document.activeElement.id),'main');
    return 'First Tab then Enter focuses main';
+  }finally{await ctx.close()}
+ });
+ await check('documentation keyboard navigation',async()=>{
+  const {ctx,external}=await context({javaScriptEnabled:false});
+  try{
+   const page=await ctx.newPage();
+   await page.goto(origin+'/strict/docs/components?view=enhanced');
+   await page.keyboard.press('Tab');
+   assert.equal(await page.evaluate(()=>document.activeElement.getAttribute('href')),'#main');
+   await page.keyboard.press('Enter');
+   assert.equal(await page.evaluate(()=>document.activeElement.id),'main');
+   const summary=page.locator('article summary');
+   await summary.focus();await page.keyboard.press('Enter');
+   assert(await page.getByText('The browser receives semantic HTML. Native details elements expand without a client framework.').isVisible());
+   await page.goto(origin+'/strict/docs/search?view=terminal');
+   await page.locator('#doc-query').fill('adaptive');
+   await page.locator('#doc-query').press('Enter');
+   await page.waitForURL(u=>u.pathname==='/strict/docs/search'&&u.searchParams.get('q')==='adaptive'&&u.searchParams.get('view')==='terminal');
+   assert.equal(await page.locator('h2+ul a').getAttribute('href'),'/strict/docs/resources');
+   assert.equal(external.length,0);
+   assert.equal((await ctx.cookies()).length,0);
+   return {skipLink:true,details:true,search:true,externalAttempts:external.length};
   }finally{await ctx.close()}
  });
  await check('slow network (CDP)',async()=>{
