@@ -270,6 +270,17 @@ Reports: .build/potatotest/qualification-002/report.json and report.md. Full bro
 - Live 32 checks passed with configured 2 CPU/512 MiB/zero-swap transient scope: 15 public denials, socket modes, exact 99 hits/1 miss from 100 repeated GETs, no wait/bypass/eviction, HEAD unchanged, both real pprof files parsed, concurrent profile rejected, 5821 successful article requests during CPU sample, readiness and listener/directory cleanup. Initial desktop-scope trial failed cache prerequisite (missing cpu.max; conservative fallback), retained. 96 MiB hard limit/zero swap verified in second low-resource test, both profiles 503/readiness 200, no scopes left. Ring wrap and reload reset tested; no hour-long live history or representative performance benchmark.
 - Full race/vet/module verification, 36 unchanged generated artifacts, route inventory unchanged, 38 origin security checks/socket recovery, 188 hardened generic ingress checks and 60 API checks against new server SHA 5d4dc2132b6e12d28128ab6c6c2f709af3eb1fbf6b93efa7ff52f2b008650de9. Evidence .build/observability-001/ and .build/worker-ingress/run-lvw7brm2/report.json; docs/OBSERVABILITY.md. No new dependencies, production deployment or service modifications. Quarter-CPU p99 and rich compiler memory attribution/optimization remain separate tasks.
 
+## Milestone 48: native documentation — first self-hosted application
+
+- Explicit allowlisted documentation/navigation.json + eight rich Markdown guides, separate immutable embedded documentation artifact (632078 bytes, 72 privacy/profile variants), existing compiler/search index/templ shell, literal routes and no additional frontend runtime. Native component examples use actual rich component registry. GET/HEAD /docs, /docs/search and eight literal page routes; old 29 contracts unchanged, 10 new routes. Blog and package format unchanged; docs tied to executable. No-store/noindex, no automatic publishing of private reports, source and artifact budgets. No translation/version selector, image support or public crawler discovery.
+- Compiler and HTTP regression tests (72 guide combinations, compression, HEAD, link isolation and malformed queries), race/vet/mod verify, repeat generation equality, 38 origin checks/socket recovery, 188 hardened ingress and 60 API checks passed. First component schema error and route wildcard conflict corrected without weakening validation. Three actual Chromium no-JS browser journeys (desktop/mobile/terminal), no overflow or remote requests; captured and visually reviewed desktop/mobile. Hard 0.25 CPU/64 MiB zero swap shared server/client scope passed 75 sequential doc requests, peak 23.39 MiB, no max/OOM events, cleanup verified. Not a full throughput/endurance certification. Evidence .build/native-docs-001/. Docs NATIVE-DOCUMENTATION. Feature branch feat/native-documentation; no deployment.
+
+## Launch-gate feature freeze (2026-12-02 local evidence)
+
+- Current native-docs candidate release checksum verified, race/vet/module integrity passed. Real Caddy 2.11.7 local TLS: plain 45/75 (30 failures), guarded 75/75; example hardened, independent recorder 45/45 (42 rejects zero upstream, 3 exact raw queries). Current Go/npm scans no known findings in tested scopes, 386 reviewed secret candidates, 72 decoded docs clean. Public deployment/Cloudflare/HSTS remain open.
+- 30s paced +30s stress container 1CPU/128MiB passed; quarter-CPU/64MiB paced passed but stress 81 resets/27001 successes, no OOM; failure retained. Direct 10s quarter-CPU trials 100ms/20ms quota periods zero errors, p99 60.22/29.52ms respectively; cause of container resets unconfirmed. Brotli compiler hotspot measured, Q6 only >=64KiB yields 1.617s/497769440 B cumulative allocated vs Q11 2.843s/1240066936 B (+14.42% heavy fixture Brotli bytes; existing generated files and executable identical).
+- Client 28/28, six incomplete color-contrast checks remain; disposable user systemd rollback 11/11; no production changes. Evidence .build/launch-gate-001/; detailed [launch gates](docs/LAUNCH-GATES.md). Feature freeze: begin actual personal website; retest real portfolio at launch, defer unrelated engine expansions.
+
 ## Remaining work (architecture coverage)
 
 - [ ] Initial typed route registry, compile-time application composition and process lifecycle hooks implemented; broader app/developer API and generation hooks; full preference propagation across navigation (search form/switch now preserves explicit preference and query).
@@ -309,7 +320,7 @@ These are historical observations, not promises. Body sizes omit headers/TLS; me
 
 ## Operational state
 
-Local project at /home/nullifiedsec/Documents/nullifiedsec.com. No Git repository initialized, no commits/push/deploy. Development defaults to loopback. Go 1.26 module; observed installed Go 1.27.4-X:nodwarf5. No production infrastructure changes.
+Local project at /home/nullifiedsec/Documents/nullifiedsec.com. Private GitHub origin initialized and five signed baseline commits pushed; bootstrap/engine-baseline is the default branch. Local feat/native-documentation contains uncommitted documentation and launch-gate work. No production deployment. Development defaults to loopback. Go 1.26 module; observed installed Go 1.27.4-X:nodwarf5. No production infrastructure changes.
 
 ## Mascot — 2026-11-25
 

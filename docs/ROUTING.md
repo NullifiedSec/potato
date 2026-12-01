@@ -21,7 +21,7 @@ From the project root:
 
 The command validates the actual configured service and prints a sorted JSON inventory before opening a listener. It does not deploy or activate a service. An external package must still pass its normal checksum and compatibility checks; the API and optional Scalar routes appear only when configured. The inventory contains route patterns and policy classifications, not article contents or request records. A standard-only discovery route may be registered but still return 404 under its normal origin/privacy policy.
 
-The default configuration currently registers 29 route patterns; API-enabled configuration registers 34, including the OpenAPI endpoint. Scalar adds its three optional docs routes. Counts exclude implicit HEAD and privacy namespace transformations.
+The default configuration currently registers 39 route patterns (including 10 native documentation routes); API-enabled configuration registers 44, including the OpenAPI endpoint. Scalar adds its three optional docs routes. Counts exclude implicit HEAD and privacy namespace transformations.
 
 ## Verification
 

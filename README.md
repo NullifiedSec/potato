@@ -109,3 +109,5 @@ For dependency-aware generation, graph inspection, prerequisite diagnostics and 
 Optional responsive article media and local SCSS/raster/SVG/font staging are described in [asset optimization](docs/ASSETS.md).
 
 Optional private runtime profiling and bounded operational history: [runtime diagnostics](docs/OBSERVABILITY.md).
+
+The engine now documents itself at /docs. Author guides using documentation/navigation.json and Markdown; see [native documentation](docs/NATIVE-DOCUMENTATION.md).
