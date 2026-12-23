@@ -30,17 +30,19 @@ Each benchmark calls `b.ReportAllocs()` and `b.ResetTimer()` after setup. Result
 | CPU | Intel Xeon Processor, 4 cores / 4 threads, 1 socket |
 | GOMAXPROCS | 4 (default; `go env GOMAXPROCS` unset) |
 | Memory | 16387336 kB MemTotal |
-| Commit under test | benchmark sources on `cursor/reproducible-benchmarks-d5ab`, based on `bootstrap/framework` `75e8690` |
+| Commit under test | `0bd4eea` on `cursor/reproducible-benchmarks-d5ab`, based on `bootstrap/framework` `e8a13cd` |
 
 These are **in-process** `httptest.ResponseRecorder` measurements. They exclude TCP, TLS, kernel sockets, reverse proxies, and disk. They are useful for regression comparison on similar hardware. They are not live origin throughput.
+
+The numbers below were remeasured after Phase 1 engine/site decoupling (`e8a13cd`). Earlier medians from `75e8690` are superseded.
 
 ## Binary size (verified)
 
 | Command | Size |
 | --- | --- |
-| `go build -trimpath ./cmd/server` | 12,940,130 bytes |
+| `go build -trimpath ./cmd/server` | 12,916,127 bytes |
 
-`CGO_ENABLED=0 go build -trimpath -buildvcs=false ./cmd/server` produced 12,866,100 bytes on the same tree. CI uses that second form. Neither number is a stripped or UPX size.
+`CGO_ENABLED=0 go build -trimpath -buildvcs=false ./cmd/server` produced 12,850,985 bytes on the same tree. CI uses that second form. Neither number is a stripped or UPX size.
 
 ## HTTP dispatch: Potato vs plain `net/http` + `templ`
 
@@ -48,22 +50,22 @@ Handlers were invoked with `httptest`, `Accept-Encoding: identity`, and a Chrome
 
 | Benchmark | ns/op | B/op | allocs/op |
 | --- | ---: | ---: | ---: |
-| `BenchmarkHTTPDispatch/stdlib-static-home` | 1269 | 2388 | 11 |
-| `BenchmarkHTTPDispatch/potato-static-home` | 5193 | 4348 | 37 |
-| `BenchmarkHTTPDispatch/potato-static-home-private` | 6244 | 5452 | 45 |
-| `BenchmarkHTTPDispatch/potato-static-home-strict` | 6397 | 5452 | 45 |
-| `BenchmarkHTTPDispatch/stdlib-healthz` | 835.5 | 1008 | 9 |
-| `BenchmarkHTTPDispatch/potato-healthz` | 1972 | 1264 | 18 |
-| `BenchmarkHTTPDispatch/stdlib-templ-ssr` | 9180 | 5590 | 109 |
-| `BenchmarkHTTPDispatch/potato-templ-ssr` | 13426 | 7470 | 136 |
-| `BenchmarkHTTPDispatchParallel/stdlib-static-home` | 821.4 | 2388 | 11 |
-| `BenchmarkHTTPDispatchParallel/potato-static-home` | 2455 | 4276 | 37 |
-| `BenchmarkSSG` (existing fixture) | 4482 | 4220 | 34 |
-| `BenchmarkPotatoAdmissionReject` | 2276 | 2008 | 21 |
+| `BenchmarkHTTPDispatch/stdlib-static-home` | 1214 | 2388 | 11 |
+| `BenchmarkHTTPDispatch/potato-static-home` | 5089 | 4348 | 37 |
+| `BenchmarkHTTPDispatch/potato-static-home-private` | 6195 | 5452 | 45 |
+| `BenchmarkHTTPDispatch/potato-static-home-strict` | 6488 | 5452 | 45 |
+| `BenchmarkHTTPDispatch/stdlib-healthz` | 821.7 | 1008 | 9 |
+| `BenchmarkHTTPDispatch/potato-healthz` | 1932 | 1264 | 18 |
+| `BenchmarkHTTPDispatch/stdlib-templ-ssr` | 9181 | 5654 | 111 |
+| `BenchmarkHTTPDispatch/potato-templ-ssr` | 13273 | 7534 | 138 |
+| `BenchmarkHTTPDispatchParallel/stdlib-static-home` | 836.9 | 2388 | 11 |
+| `BenchmarkHTTPDispatchParallel/potato-static-home` | 2413 | 4276 | 37 |
+| `BenchmarkSSG` (existing fixture) | 4448 | 4220 | 34 |
+| `BenchmarkPotatoAdmissionReject` | 2256 | 2008 | 21 |
 
-On this machine, plain stdlib static home was about **4.1× faster** than Potato’s full handler (1269 vs 5193 ns/op) and allocated fewer objects (11 vs 37 allocs/op). Stdlib `/healthz` was about **2.4× faster** (835.5 vs 1972 ns/op). Stdlib `templ` SSR was about **1.5× faster** than Potato SSR (9180 vs 13426 ns/op); most of that path is rendering, so the relative gap is smaller than for static HTML.
+On this machine, plain stdlib static home was about **4.2× faster** than Potato’s full handler (1214 vs 5089 ns/op) and allocated fewer objects (11 vs 37 allocs/op). Stdlib `/healthz` was about **2.4× faster** (821.7 vs 1932 ns/op). Stdlib `templ` SSR was about **1.4× faster** than Potato SSR (9181 vs 13273 ns/op); most of that path is rendering, so the relative gap is smaller than for static HTML.
 
-Private and strict home requests add namespace splitting, request cloning, and `noindex` headers. They measured ~6.2–6.4 µs/op versus ~5.2 µs/op for standard `/`.
+Private and strict home requests add namespace splitting, request cloning, and `noindex` headers. They measured ~6.2–6.5 µs/op versus ~5.1 µs/op for standard `/`.
 
 What the extra Potato work buys on this path: cookie-free privacy namespaces, presentation negotiation, encoding selection, baseline security headers, `no-store` defaults, a 64-request admission gate, panic-safe observability, and canonical path rejection. Those are policy costs, not a faster HTML writer.
 
@@ -73,16 +75,16 @@ What the extra Potato work buys on this path: cookie-free privacy namespaces, pr
 
 | Benchmark | ns/op | B/op | allocs/op |
 | --- | ---: | ---: | ---: |
-| `BenchmarkDispatch/stdlib/` | 657.7 | 1008 | 9 |
-| `BenchmarkDispatch/registry/` | 653.7 | 1008 | 9 |
-| `BenchmarkDispatch/stdlib/demo/ssr` | 722.4 | 1008 | 9 |
-| `BenchmarkDispatch/registry/demo/ssr` | 722.2 | 1008 | 9 |
-| `BenchmarkDispatch/stdlib/healthz` | 697.8 | 1008 | 9 |
-| `BenchmarkDispatch/registry/healthz` | 711.3 | 1008 | 9 |
-| `BenchmarkDispatch/stdlib/en/blog/engine-fixture` | 825.4 | 1024 | 10 |
-| `BenchmarkDispatch/registry/en/blog/engine-fixture` | 856.8 | 1024 | 10 |
-| `BenchmarkDispatchParallel/stdlib` | 389.8 | 1024 | 10 |
-| `BenchmarkDispatchParallel/registry` | 385.7 | 1024 | 10 |
+| `BenchmarkDispatch/stdlib/` | 643.1 | 1008 | 9 |
+| `BenchmarkDispatch/registry/` | 657.6 | 1008 | 9 |
+| `BenchmarkDispatch/stdlib/demo/ssr` | 712.2 | 1008 | 9 |
+| `BenchmarkDispatch/registry/demo/ssr` | 713.4 | 1008 | 9 |
+| `BenchmarkDispatch/stdlib/healthz` | 691.3 | 1008 | 9 |
+| `BenchmarkDispatch/registry/healthz` | 706.0 | 1008 | 9 |
+| `BenchmarkDispatch/stdlib/en/blog/engine-fixture` | 850.4 | 1024 | 10 |
+| `BenchmarkDispatch/registry/en/blog/engine-fixture` | 824.0 | 1024 | 10 |
+| `BenchmarkDispatchParallel/stdlib` | 373.2 | 1024 | 10 |
+| `BenchmarkDispatchParallel/registry` | 383.0 | 1024 | 10 |
 
 Registry dispatch is in the same range as raw `ServeMux` on these fixtures. The HTTP overhead versus stdlib in the previous section comes from Potato’s surrounding policy and representation logic, not from a second router.
 
@@ -90,35 +92,37 @@ Registry dispatch is in the same range as raw `ServeMux` on these fixtures. The 
 
 | Benchmark | ns/op | B/op | allocs/op |
 | --- | ---: | ---: | ---: |
-| `BenchmarkNegotiate/unknown` | 232.1 | 80 | 2 |
-| `BenchmarkNegotiate/lynx` | 349.5 | 112 | 3 |
-| `BenchmarkNegotiate/chrome-no-hint` | 613.1 | 176 | 3 |
-| `BenchmarkNegotiate/chrome-enhanced` | 638.6 | 176 | 3 |
-| `BenchmarkNegotiate/save-data` | 418.8 | 104 | 3 |
-| `BenchmarkNegotiate/explicit-view` | 591.6 | 472 | 5 |
-| `BenchmarkNegotiateParallel` | 177.2 | 176 | 3 |
-| `BenchmarkEncodingFor/missing` | 55.19 | 32 | 1 |
-| `BenchmarkEncodingFor/gzip-identity` | 320.0 | 128 | 5 |
-| `BenchmarkEncodingFor/prefer-gzip` | 240.4 | 64 | 3 |
-| `BenchmarkEncodingFor/identity-only` | 185.8 | 64 | 3 |
-| `BenchmarkEncodingFor/reject-all` | 233.1 | 80 | 3 |
-| `BenchmarkSelectEncoding` | 398.2 | 144 | 4 |
+| `BenchmarkNegotiate/unknown` | 249.7 | 80 | 2 |
+| `BenchmarkNegotiate/lynx` | 357.8 | 112 | 3 |
+| `BenchmarkNegotiate/chrome-no-hint` | 683.5 | 176 | 3 |
+| `BenchmarkNegotiate/chrome-enhanced` | 718.6 | 176 | 3 |
+| `BenchmarkNegotiate/save-data` | 434.3 | 104 | 3 |
+| `BenchmarkNegotiate/explicit-view` | 638.9 | 472 | 5 |
+| `BenchmarkNegotiateParallel` | 177.3 | 176 | 3 |
+| `BenchmarkEncodingFor/missing` | 56.72 | 32 | 1 |
+| `BenchmarkEncodingFor/gzip-identity` | 307.9 | 128 | 5 |
+| `BenchmarkEncodingFor/prefer-gzip` | 224.0 | 64 | 3 |
+| `BenchmarkEncodingFor/identity-only` | 183.6 | 64 | 3 |
+| `BenchmarkEncodingFor/reject-all` | 227.5 | 80 | 3 |
+| `BenchmarkSelectEncoding` | 393.3 | 144 | 4 |
 
 `delivery.Negotiate` is hundreds of nanoseconds and a few allocations, dominated by User-Agent lowercasing and substring checks. Explicit `?view=` also parses the query. `SelectEncoding` is similar. This cost is part of Potato’s HTML/CSS responses; the stdlib baseline does not negotiate.
+
+Chrome User-Agent cases varied more across the three runs (`chrome-enhanced` 654.5–729.8 ns/op). Treat those rows as noisier than the unknown-client case.
 
 ## Privacy namespace helpers
 
 | Benchmark | ns/op | B/op | allocs/op |
 | --- | ---: | ---: | ---: |
-| `BenchmarkSplit/standard` | 71.10 | 0 | 0 |
-| `BenchmarkSplit/private` | 41.07 | 0 | 0 |
-| `BenchmarkSplit/strict` | 72.40 | 0 | 0 |
-| `BenchmarkSplit/private-root` | 18.51 | 0 | 0 |
-| `BenchmarkSplit/strict-slash` | 76.89 | 0 | 0 |
-| `BenchmarkPath` | 33.43 | 32 | 1 |
-| `BenchmarkContextMode` | 5.47 | 0 | 0 |
-| `BenchmarkVariantKey` | 30.24 | 24 | 1 |
-| `BenchmarkSplitParallel` | 17.39 | 0 | 0 |
+| `BenchmarkSplit/standard` | 71.07 | 0 | 0 |
+| `BenchmarkSplit/private` | 41.95 | 0 | 0 |
+| `BenchmarkSplit/strict` | 72.92 | 0 | 0 |
+| `BenchmarkSplit/private-root` | 18.62 | 0 | 0 |
+| `BenchmarkSplit/strict-slash` | 75.53 | 0 | 0 |
+| `BenchmarkPath` | 32.32 | 32 | 1 |
+| `BenchmarkContextMode` | 5.31 | 0 | 0 |
+| `BenchmarkVariantKey` | 30.09 | 24 | 1 |
+| `BenchmarkSplitParallel` | 17.22 | 0 | 0 |
 
 `privacy.Split` is tens of nanoseconds and does not allocate. The private/strict HTTP gap versus standard `/` is therefore not explained by `Split` alone; cloning the request and rewriting the path dominate that difference.
 
@@ -128,13 +132,13 @@ Payload: 7680-byte in-memory representation. Existing `BenchmarkRepresentation` 
 
 | Benchmark | ns/op | B/op | allocs/op |
 | --- | ---: | ---: | ---: |
-| `BenchmarkRepresentation/stream` | 2025 | 8240 | 2 |
-| `BenchmarkRepresentation/cache-hit` | 30.78 | 0 | 0 |
-| `BenchmarkGetHit` | 33.37 | 0 | 0 |
-| `BenchmarkGetHitParallel` | 99.12 | 0 | 0 |
-| `BenchmarkGetMiss` | 2003 | 8768 | 8 |
-| `BenchmarkGetBypass` | 17.10 | 0 | 0 |
-| `BenchmarkGetSingleFlight` | 20433 | 10332 | 27 |
+| `BenchmarkRepresentation/stream` | 1812 | 8240 | 2 |
+| `BenchmarkRepresentation/cache-hit` | 30.57 | 0 | 0 |
+| `BenchmarkGetHit` | 33.22 | 0 | 0 |
+| `BenchmarkGetHitParallel` | 96.88 | 0 | 0 |
+| `BenchmarkGetMiss` | 1968 | 8768 | 8 |
+| `BenchmarkGetBypass` | 17.04 | 0 | 0 |
+| `BenchmarkGetSingleFlight` | 20180 | 10331 | 27 |
 
 A warm hit is ~33 ns and zero allocations. A miss that copies 7680 bytes is ~2.0 µs, close to the uncached stream path. Single-flight here starts 16 goroutines on a cold key and waits for all of them; the ~20 µs figure is the whole contended batch, not one `Get`. Hits help packed-content reads after the first load. They do not remove HTTP policy cost.
 
@@ -146,18 +150,16 @@ Bypass (`budget=0`) returns `(nil, nil)` without filling the cache; callers then
 
 | Benchmark | ns/op | B/op | allocs/op |
 | --- | ---: | ---: | ---: |
-| `BenchmarkDecode/strictjson/small-config` | 2039 | 2288 | 28 |
-| `BenchmarkDecode/encoding-json/small-config` | 577.0 | 376 | 6 |
-| `BenchmarkDecode/strictjson/full-config` | 12970 | 4376 | 128 |
-| `BenchmarkDecode/encoding-json/full-config` | 3029 | 512 | 10 |
-| `BenchmarkDecode/strictjson/article-metadata` | 16631 | 5272 | 174 |
-| `BenchmarkDecode/encoding-json/article-metadata` | 3698 | 1000 | 25 |
-| `BenchmarkDecodeParallel/strictjson` | 3560 | 4375 | 128 |
-| `BenchmarkDecodeParallel/encoding-json` | 827.6 | 512 | 10 |
+| `BenchmarkDecode/strictjson/small-config` | 2059 | 2288 | 28 |
+| `BenchmarkDecode/encoding-json/small-config` | 539.7 | 376 | 6 |
+| `BenchmarkDecode/strictjson/full-config` | 12246 | 4376 | 128 |
+| `BenchmarkDecode/encoding-json/full-config` | 3123 | 512 | 10 |
+| `BenchmarkDecode/strictjson/article-metadata` | 15054 | 5272 | 174 |
+| `BenchmarkDecode/encoding-json/article-metadata` | 3750 | 1000 | 25 |
+| `BenchmarkDecodeParallel/strictjson` | 3488 | 4375 | 128 |
+| `BenchmarkDecodeParallel/encoding-json` | 786.8 | 512 | 10 |
 
-On the full config fixture, `encoding/json.Unmarshal` was about **4.3× faster** (3029 vs 12970 ns/op) and allocated far less. That is expected: the extra scan is the feature. Config decode runs at startup and reload, not on every HTML request.
-
-Article-metadata timings varied more across the three runs (15322–16840 ns/op for strictjson). Treat that row as noisier than the config rows.
+On the full config fixture, `encoding/json.Unmarshal` was about **3.9× faster** (3123 vs 12246 ns/op) and allocated far less. That is expected: the extra scan is the feature. Config decode runs at startup and reload, not on every HTML request.
 
 ## Admission gate
 
@@ -165,15 +167,15 @@ Default request limit is 64. Saturated benches hold every lease, then measure re
 
 | Benchmark | ns/op | B/op | allocs/op |
 | --- | ---: | ---: | ---: |
-| `BenchmarkGateTryAcquire` | 34.54 | 0 | 0 |
-| `BenchmarkGateTryAcquireParallel` | 134.1 | 0 | 0 |
-| `BenchmarkGateTryAcquireSaturated` | 16.52 | 0 | 0 |
-| `BenchmarkGateTryAcquireSaturatedParallel` | 96.85 | 0 | 0 |
-| `BenchmarkGateAcquireReleaseParallel` | 133.7 | 0 | 0 |
-| `BenchmarkGateContendedHandoff` | 938.9 | 176 | 3 |
-| `BenchmarkPotatoAdmissionReject` | 2276 | 2008 | 21 |
+| `BenchmarkGateTryAcquire` | 34.29 | 0 | 0 |
+| `BenchmarkGateTryAcquireParallel` | 131.5 | 0 | 0 |
+| `BenchmarkGateTryAcquireSaturated` | 16.19 | 0 | 0 |
+| `BenchmarkGateTryAcquireSaturatedParallel` | 88.98 | 0 | 0 |
+| `BenchmarkGateAcquireReleaseParallel` | 131.6 | 0 | 0 |
+| `BenchmarkGateContendedHandoff` | 942.4 | 176 | 3 |
+| `BenchmarkPotatoAdmissionReject` | 2256 | 2008 | 21 |
 
-Uncontended `TryAcquire`/`Release` is ~35 ns and allocation-free. Parallel acquire/release rises to ~134 ns/op from mutex contention on 4 cores. A saturated Potato policy rejection, including `httptest` recorder setup and a 503 body, measured ~2.3 µs. The gate’s job is to bound concurrency and shed load, not to beat an unlimited handler.
+Uncontended `TryAcquire`/`Release` is ~34 ns and allocation-free. Parallel acquire/release rises to ~132 ns/op from mutex contention on 4 cores. A saturated Potato policy rejection, including `httptest` recorder setup and a 503 body, measured ~2.3 µs. The gate’s job is to bound concurrency and shed load, not to beat an unlimited handler.
 
 `BenchmarkGateContendedHandoff` starts two goroutines that `Acquire` a limit-1 gate; allocations come from the goroutine/channel harness.
 
@@ -183,8 +185,8 @@ These were already in the tree and ran in the same command:
 
 | Benchmark | ns/op | B/op | allocs/op |
 | --- | ---: | ---: | ---: |
-| `BenchmarkSitemapSnapshot/uncached` | 561721 | 280888 | 1039 |
-| `BenchmarkSitemapSnapshot/warm` | 18.38 | 0 | 0 |
+| `BenchmarkSitemapSnapshot/uncached` | 564788 | 280888 | 1039 |
+| `BenchmarkSitemapSnapshot/warm` | 18.43 | 0 | 0 |
 
 Warm sitemap snapshot reuse is a cache hit on a precomputed body. Uncached construction is a different workload from HTML dispatch.
 
