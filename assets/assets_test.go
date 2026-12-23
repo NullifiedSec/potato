@@ -333,6 +333,106 @@ func TestConstructionErrors(t *testing.T) {
 	}
 }
 
+func TestWithCacheControlOverridesFingerprintedAndUnhashed(t *testing.T) {
+	body := []byte("strict{}")
+	fsys := fstest.MapFS{"app.css": {Data: body}}
+
+	def, err := New(fsys, WithUnhashed(), WithCacheControl(""))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rec := serve(def, http.MethodGet, def.URL("app.css"), nil); rec.Header().Get("Cache-Control") != immutableCache {
+		t.Fatalf("empty cache keeps default: %s", rec.Header().Get("Cache-Control"))
+	}
+	if rec := serve(def, http.MethodGet, "/assets/app.css", nil); rec.Header().Get("Cache-Control") != unhashedCache {
+		t.Fatalf("empty cache keeps unhashed no-store: %s", rec.Header().Get("Cache-Control"))
+	}
+
+	strict, err := New(fsys, WithUnhashed(), WithCacheControl("no-store"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	finger := serve(strict, http.MethodGet, strict.URL("app.css"), nil)
+	if finger.Code != 200 || finger.Header().Get("Cache-Control") != "no-store" {
+		t.Fatalf("fingerprinted no-store: %d %s", finger.Code, finger.Header().Get("Cache-Control"))
+	}
+	alias := serve(strict, http.MethodGet, "/assets/app.css", nil)
+	if alias.Code != 200 || alias.Header().Get("Cache-Control") != "no-store" {
+		t.Fatalf("unhashed no-store: %d %s", alias.Code, alias.Header().Get("Cache-Control"))
+	}
+
+	custom, err := New(fsys, WithUnhashed(), WithCacheControl("private, max-age=60"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if rec := serve(custom, http.MethodGet, custom.URL("app.css"), nil); rec.Header().Get("Cache-Control") != "private, max-age=60" {
+		t.Fatalf("custom fingerprinted: %s", rec.Header().Get("Cache-Control"))
+	}
+	if rec := serve(custom, http.MethodGet, "/assets/app.css", nil); rec.Header().Get("Cache-Control") != "private, max-age=60" {
+		t.Fatalf("custom unhashed: %s", rec.Header().Get("Cache-Control"))
+	}
+}
+
+func TestWithCacheControlRejectsCRLF(t *testing.T) {
+	fsys := fstest.MapFS{"app.css": {Data: []byte("x{}")}}
+	for _, value := range []string{"no-store\r\nX-Injected: 1", "no-store\n", "no-store\r"} {
+		if _, err := New(fsys, WithCacheControl(value)); err == nil {
+			t.Fatalf("accepted cache-control %q", value)
+		}
+	}
+}
+
+func TestWithSubDirEmbedStyleFS(t *testing.T) {
+	css := []byte("body{margin:0}")
+	fsys := fstest.MapFS{
+		"assets/base.css": {Data: css},
+		"assets/app.js":   {Data: []byte("console.log(1)")},
+		"readme.txt":      {Data: []byte("ignore")},
+	}
+	plain, err := New(fsys)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !strings.HasPrefix(plain.URL("assets/base.css"), "/assets/assets/base.") {
+		t.Fatalf("nested url without subdir: %s", plain.URL("assets/base.css"))
+	}
+
+	b, err := New(fsys, WithSubDir("assets"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "/assets/base." + sha256Hex(css)[:HashLength] + ".css"
+	if got := b.URL("base.css"); got != want {
+		t.Fatalf("subdir url: %s", got)
+	}
+	if b.URL("assets/base.css") != "" || b.URL("readme.txt") != "" {
+		t.Fatal("subdir leaked parent paths")
+	}
+	if rec := serve(b, http.MethodGet, want, nil); rec.Code != 200 || rec.Body.String() != string(css) {
+		t.Fatalf("subdir serve: %d %q", rec.Code, rec.Body.String())
+	}
+
+	noop, err := New(fstest.MapFS{"app.css": {Data: css}}, WithSubDir(""), WithSubDir("."))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if noop.URL("app.css") == "" {
+		t.Fatal("empty or dot subdir changed the root")
+	}
+}
+
+func TestWithSubDirRejectsInvalidMissingAndTraversal(t *testing.T) {
+	fsys := fstest.MapFS{
+		"assets/base.css": {Data: []byte("x{}")},
+		"file.css":        {Data: []byte("y{}")},
+	}
+	for _, dir := range []string{"..", "../assets", "assets/..", "/assets", "assets/", "missing", "file.css", "assets\\css"} {
+		if _, err := New(fsys, WithSubDir(dir)); err == nil {
+			t.Fatalf("accepted subdir %q", dir)
+		}
+	}
+}
+
 func TestDotfileFingerprint(t *testing.T) {
 	b := mustBundle(t, fstest.MapFS{".keep": {Data: []byte("keep")}})
 	url := b.URL(".keep")

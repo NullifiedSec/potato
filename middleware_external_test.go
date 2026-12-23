@@ -136,6 +136,88 @@ func TestExternalMiddlewareConcurrency(t *testing.T) {
 	wg.Wait()
 }
 
+func TestExternalNilMiddlewareHonorsAppLogger(t *testing.T) {
+	var appBuf, explicitBuf bytes.Buffer
+	appLogger := slog.New(slog.NewTextHandler(&appBuf, nil))
+	explicit := slog.New(slog.NewTextHandler(&explicitBuf, nil))
+
+	app, err := potato.New(potato.Config{Listen: "127.0.0.1:0"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := app.SetLogger(appLogger); err != nil {
+		t.Fatal(err)
+	}
+	if err := app.Use(potato.Recover(nil), potato.AccessLog(nil)); err != nil {
+		t.Fatal(err)
+	}
+	if err := app.Handle(potato.Route{
+		ID:      "ok",
+		Pattern: "/ok",
+		Handler: func(w http.ResponseWriter, r *http.Request) {
+			_, _ = io.WriteString(w, "ok")
+		},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := app.Handle(potato.Route{
+		ID:      "boom",
+		Pattern: "/boom",
+		Handler: func(http.ResponseWriter, *http.Request) {
+			panic("external-app-logger")
+		},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	h, err := app.Handler()
+	if err != nil {
+		t.Fatal(err)
+	}
+	ok := httptest.NewRecorder()
+	h.ServeHTTP(ok, httptest.NewRequest(http.MethodGet, "/ok", nil))
+	if ok.Code != 200 || !strings.Contains(appBuf.String(), "path=/ok") {
+		t.Fatalf("external app access log: %d %s", ok.Code, appBuf.String())
+	}
+	boom := httptest.NewRecorder()
+	h.ServeHTTP(boom, httptest.NewRequest(http.MethodGet, "/boom", nil))
+	if boom.Code != http.StatusInternalServerError || !strings.Contains(appBuf.String(), "external-app-logger") {
+		t.Fatalf("external app recover: %d %s", boom.Code, appBuf.String())
+	}
+
+	override, err := potato.New(potato.Config{Listen: "127.0.0.1:0"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := override.SetLogger(appLogger); err != nil {
+		t.Fatal(err)
+	}
+	if err := override.Use(potato.Recover(explicit), potato.AccessLog(explicit)); err != nil {
+		t.Fatal(err)
+	}
+	if err := override.Handle(potato.Route{
+		ID:      "ok",
+		Pattern: "/ok",
+		Handler: func(w http.ResponseWriter, r *http.Request) {
+			_, _ = io.WriteString(w, "ok")
+		},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	oh, err := override.Handler()
+	if err != nil {
+		t.Fatal(err)
+	}
+	before := appBuf.Len()
+	orec := httptest.NewRecorder()
+	oh.ServeHTTP(orec, httptest.NewRequest(http.MethodGet, "/ok", nil))
+	if orec.Code != 200 || !strings.Contains(explicitBuf.String(), "path=/ok") {
+		t.Fatalf("external explicit access log: %d %s", orec.Code, explicitBuf.String())
+	}
+	if appBuf.Len() != before {
+		t.Fatalf("external app logger wrote during explicit override: %s", appBuf.String()[before:])
+	}
+}
+
 func TestExternalAbortHandlerRepanic(t *testing.T) {
 	h := potato.Recover(slog.New(slog.NewTextHandler(io.Discard, nil)))(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
 		panic(http.ErrAbortHandler)

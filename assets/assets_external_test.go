@@ -135,6 +135,60 @@ func TestExternalMountInsidePotatoApp(t *testing.T) {
 	}
 }
 
+func TestExternalWithCacheControlNoStore(t *testing.T) {
+	bundle, err := assets.New(fstest.MapFS{"app.css": {Data: []byte("a{}")}}, assets.WithUnhashed(), assets.WithCacheControl("no-store"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	finger := httptest.NewRecorder()
+	bundle.Handler().ServeHTTP(finger, httptest.NewRequest(http.MethodGet, bundle.URL("app.css"), nil))
+	if finger.Code != 200 || finger.Header().Get("Cache-Control") != "no-store" {
+		t.Fatalf("external fingerprinted no-store: %d %s", finger.Code, finger.Header().Get("Cache-Control"))
+	}
+	alias := httptest.NewRecorder()
+	bundle.Handler().ServeHTTP(alias, httptest.NewRequest(http.MethodGet, "/assets/app.css", nil))
+	if alias.Code != 200 || alias.Header().Get("Cache-Control") != "no-store" {
+		t.Fatalf("external unhashed no-store: %d %s", alias.Code, alias.Header().Get("Cache-Control"))
+	}
+
+	custom, err := assets.New(fstest.MapFS{"app.css": {Data: []byte("a{}")}}, assets.WithCacheControl("private, max-age=30"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	rec := httptest.NewRecorder()
+	custom.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, custom.URL("app.css"), nil))
+	if rec.Code != 200 || rec.Header().Get("Cache-Control") != "private, max-age=30" {
+		t.Fatalf("external custom cache: %d %s", rec.Code, rec.Header().Get("Cache-Control"))
+	}
+
+	if _, err := assets.New(fstest.MapFS{"app.css": {Data: []byte("a{}")}}, assets.WithCacheControl("no-store\r\nX-Injected: 1")); err == nil {
+		t.Fatal("external invalid cache-control accepted")
+	}
+}
+
+func TestExternalWithSubDirAssetsPrefix(t *testing.T) {
+	css := []byte("body{color:#111}")
+	bundle, err := assets.New(fstest.MapFS{
+		"assets/base.css": {Data: css},
+		"assets/app.js":   {Data: []byte("console.log('ok')")},
+	}, assets.WithSubDir("assets"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	url := bundle.URL("base.css")
+	if url == "" || !strings.HasPrefix(url, "/assets/base.") || strings.Contains(url, "/assets/assets/") {
+		t.Fatalf("external subdir url: %s", url)
+	}
+	if bundle.URL("assets/base.css") != "" {
+		t.Fatal("external subdir kept parent prefix")
+	}
+	rec := httptest.NewRecorder()
+	bundle.Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, url, nil))
+	if rec.Code != 200 || rec.Body.String() != string(css) {
+		t.Fatalf("external subdir serve: %d %q", rec.Code, rec.Body.String())
+	}
+}
+
 func TestExternalViewURLEmbedding(t *testing.T) {
 	bundle, err := assets.New(fstest.MapFS{"app.css": {Data: []byte("a{}")}})
 	if err != nil {

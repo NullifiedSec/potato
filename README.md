@@ -113,8 +113,8 @@ These capabilities are exported from `github.com/NullifiedSec/potato` today.
 Built-ins:
 
 - `RequestID()` sanitizes an inbound `X-Request-Id` or generates one, stores it on the request context (`RequestIDFromContext`), and sets the response header.
-- `Recover(logger)` converts panics into a generic 500 and logs the panic value and stack. A nil logger uses `slog.Default`.
-- `AccessLog(logger)` writes a structured `slog` record after each request, including `request_id` when `RequestID` ran first.
+- `Recover(logger)` converts panics into a generic 500 and logs the panic value and stack. A nil logger uses the logger installed with `App.SetLogger` when the request is served through the App, otherwise `slog.Default`. An explicit non-nil logger still wins. The App also recovers panics that escape middleware and returns a generic 500.
+- `AccessLog(logger)` writes a structured `slog` record after each request, including `request_id` when `RequestID` ran first. A nil logger follows the same App logger, then `slog.Default`, fallback as `Recover(nil)`.
 - `Compress()` compresses eligible responses with gzip or Brotli according to `Accept-Encoding`. Equal qualities prefer Brotli. Bodies smaller than 1024 bytes stay identity. `CompressWithConfig(CompressConfig)` overrides `MinBytes`, gzip `Level`, `BrotliLevel`, and `ContentTypes`.
 
 Register `RequestID()` **before** `Recover()` so panic logs include `request_id`. `examples/hello` uses that order:
@@ -143,7 +143,7 @@ app.Use(potato.RequestID(), potato.Recover(nil), potato.AccessLog(nil))
 - `github.com/NullifiedSec/potato/delivery` — `Negotiate`, `EncodingFor`, `SelectEncoding`, presentation profiles, and encoding names.
 - `github.com/NullifiedSec/potato/privacy` — cookie-free `standard` / `private` / `strict` namespaces: `Split`, `Path`, `Link`, `WithMode`, `FromContext`.
 - `github.com/NullifiedSec/potato/strictjson` — `Decode` rejects duplicate keys, trailing data, and invalid UTF-8.
-- `github.com/NullifiedSec/potato/assets` — `New(fsys, opts...)` fingerprints files; `Bundle.URL`, `Lookup`, `Hash`, and `Handler` serve immutable GET/HEAD responses with ETags. Options: `WithPrefix`, `WithGzip`, `WithUnhashed`, `WithMaxFileBytes`.
+- `github.com/NullifiedSec/potato/assets` — `New(fsys, opts...)` fingerprints files; `Bundle.URL`, `Lookup`, `Hash`, and `Handler` serve immutable GET/HEAD responses with ETags. Options: `WithPrefix`, `WithGzip`, `WithUnhashed`, `WithMaxFileBytes`, `WithCacheControl`, `WithSubDir`.
 - `github.com/NullifiedSec/potato/content` — `LoadFS` / `CompileFS` compile Markdown frontmatter. `Collection.List`, `BySlug`, `ByLocaleSlug`, `ByLocale`, `ByTag`, and `Len` query the result. Slugs are unique per locale.
 - `github.com/NullifiedSec/potato/ssg` — `New` / `Page` / `PageFunc` / `Bytes` / `Build` pack HTML once. `Bundle.Handler` serves identity or gzip with ETags; `Bundle.WriteDir` exports files. Options: `WithCacheControl`, `WithGzipSidecars`.
 

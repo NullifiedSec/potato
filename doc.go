@@ -31,6 +31,11 @@
 //
 //	app.Use(RequestID(), Recover(nil), AccessLog(nil), Compress())
 //
+// Recover(nil) and AccessLog(nil) use the logger installed with
+// App.SetLogger when the request is served through the App, then
+// slog.Default. An explicit non-nil logger still wins. The App recovers
+// panics that escape middleware and returns a generic 500.
+//
 // Compress negotiates gzip or Brotli from Accept-Encoding. Equal
 // qualities prefer Brotli. CompressWithConfig overrides MinBytes, gzip
 // level, Brotli quality, and compressible media types.
