@@ -4,17 +4,17 @@ Potato is a resource-conscious, stdlib-first native Go web framework. It serves 
 
 The importable API lives at `github.com/NullifiedSec/potato`. The bundled `cmd/server` and `cmd/site` tools still run the reference site engine in this repository.
 
-**Status:** pre-`v0.1.0`, active development. There is no tagged release yet. The public API can change. This tree is a framework and a reference fixture; it is not a production certification.
+**Status:** `v0.1.0` is published. Active development continues. The public API can change. This tree is a framework and a reference fixture; it is not a production certification.
 
 ## Quickstart
 
 Requires Go 1.26+. The default listener is loopback `127.0.0.1:8080`.
 
 ```sh
-go get github.com/NullifiedSec/potato@bootstrap/framework
+go get github.com/NullifiedSec/potato@v0.1.0
 ```
 
-Until a tag exists, pin the default branch or a commit. `templ` (`github.com/a-h/templ`) is the runtime component library used by `potato.Page`.
+Pin `v0.1.0` or a commit. `templ` (`github.com/a-h/templ`) is the runtime component library used by `potato.Page`.
 
 Runnable fixture in this repository:
 

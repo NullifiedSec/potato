@@ -4,7 +4,7 @@ Potato is pre-`v0.1.0` and under active development. Small, reviewable changes a
 
 ## Before you start
 
-- Default branch: `bootstrap/framework`
+- Default branch: `main`
 - Go 1.26+
 - Read [README.md](README.md) and [docs/PUBLIC-API.md](docs/PUBLIC-API.md)
 - External modules import `github.com/NullifiedSec/potato`, `delivery`, `privacy`, and `strictjson` only. Do not import `internal/`
@@ -38,7 +38,7 @@ Keep generated templ Go and committed site artifacts in sync with source. CI reg
 
 ## Pull requests
 
-1. Branch from current `bootstrap/framework`.
+1. Branch from current `main`.
 2. Keep the change scoped. Docs, tests, and API work can move separately from engine internals.
 3. Add or update tests when behavior changes.
 4. Run `go test -race ./...` and `go vet ./...`. Run `make check` if you touch generation, templates, or the reference site.
