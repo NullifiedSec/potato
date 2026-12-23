@@ -17,6 +17,35 @@
 // are registered by the framework. Privacy prefixes /private and /strict
 // are reserved.
 //
+// Middleware is func(http.Handler) http.Handler. App.Use registers
+// app-level middleware. Page.Middleware and Route.Middleware wrap one
+// handler. The first registered middleware is the outermost. App
+// middleware runs after privacy, admission, body-bound, and CSRF policy.
+// Built-in constructors are RequestID, Recover, and AccessLog.
+// RequestIDFromContext returns the ID stored by RequestID.
+//
+// Register RequestID before Recover so panic logs include request_id.
+// A typical stack is:
+//
+//	app.Use(RequestID(), Recover(nil), AccessLog(nil))
+//
+// DecodeJSON and ParseForm read a bounded request body. DecodeJSON uses
+// Potato's strictjson rules. FormString and FormInt read posted values.
+// Decode failures are *BindError. Field problems can be collected as
+// ValidationErrors.
+//
+// HTTPError is a client-safe failure. WriteError writes JSON or escaped
+// HTML according to Accept and redacts 5xx bodies. Helpers are BadRequest,
+// UnprocessableEntity, NotFound, and InternalError.
+//
+// CookieCodec signs and verifies HttpOnly cookies with HMAC-SHA256.
+// NewCookieCodec copies a primary key and optional previous rotation
+// keys. Each key must be at least 32 bytes. SetSigned and ReadSigned
+// write and verify cookies. CookieOptions overrides Path, Domain,
+// MaxAge, Expires, Secure, and SameSite. Zero values keep Path "/",
+// HttpOnly, and SameSite Lax. Missing or invalid cookies return
+// ErrCookieNotFound, ErrCookieInvalid, or ErrCookieTooLarge.
+//
 // Related packages:
 //
 //   - github.com/NullifiedSec/potato/delivery — presentation and encoding negotiation

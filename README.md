@@ -27,18 +27,26 @@ go run ./examples/hello
 Then, in another terminal:
 
 ```sh
-curl -sS http://127.0.0.1:8080/hello/potato
+curl -sS -D - http://127.0.0.1:8080/hello/potato
+curl -sS -D - http://127.0.0.1:8080/healthz
 curl -sS -X POST -H 'Origin: http://127.0.0.1:8080' \
-  --data 'ping' http://127.0.0.1:8080/echo/potato
+  -H 'Content-Type: application/json' \
+  --data '{"message":"ping"}' http://127.0.0.1:8080/echo/potato
+curl -sS -X POST -H 'Origin: http://127.0.0.1:8080' \
+  -H 'Content-Type: application/json' -H 'Accept: application/json' \
+  --data '{' http://127.0.0.1:8080/echo/potato
 ```
 
-Minimal `main.go` using the exported API (same surface as `examples/hello`):
+The last POST is invalid JSON. `examples/hello` answers it with `WriteError`. Send `Accept: application/json` for a JSON error body; the default `Accept` from curl yields escaped HTML.
+
+Minimal `main.go` using the exported API:
 
 ```go
 package main
 
 import (
 	"context"
+	"io"
 	"log"
 	"net/http"
 	"os"
@@ -50,9 +58,19 @@ import (
 	"github.com/a-h/templ"
 )
 
+func Hello(name string) templ.Component {
+	return templ.ComponentFunc(func(ctx context.Context, w io.Writer) error {
+		_, err := io.WriteString(w, "<p>hello "+templ.EscapeString(name)+"</p>")
+		return err
+	})
+}
+
 func main() {
 	app, err := potato.New(potato.DefaultConfig())
 	if err != nil {
+		log.Fatal(err)
+	}
+	if err := app.Use(potato.RequestID(), potato.Recover(nil), potato.AccessLog(nil)); err != nil {
 		log.Fatal(err)
 	}
 	if err := app.Page(potato.Page{
@@ -72,17 +90,52 @@ func main() {
 }
 ```
 
-`Hello` is a `templ` component. See `examples/hello/page.templ`. After editing `.templ` files, generate Go with the pinned templ version from this module (`v0.3.1118`):
+`examples/hello` uses a `templ` component from `page.templ` and a JSON `POST /echo/{name}` handler. After editing `.templ` files, generate Go with the pinned templ version from this module (`v0.3.1118`):
 
 ```sh
 go run github.com/a-h/templ/cmd/templ@v0.3.1118 generate
 ```
 
-`potato.New` validates `potato.Config`. `DefaultConfig` listens on `127.0.0.1:8080` and bounds mutating bodies at 64 KiB. `App.Page` registers a GET/HEAD templ route. Patterns may be literal or Go ServeMux wildcards such as `/hello/{name}` and `/files/{path...}`. `App.Handle` registers an explicit method contract (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`). `App.Handler` freezes registration for `httptest`. `App.ListenAndServe` binds, runs process hooks, and shuts down when the context is canceled.
+`potato.New` validates `potato.Config`. `DefaultConfig` listens on `127.0.0.1:8080` and bounds mutating bodies at 64 KiB. `App.Page` registers a GET/HEAD templ route. Patterns may be literal or Go ServeMux wildcards such as `/hello/{name}` and `/files/{path...}`. `App.Handle` registers an explicit method contract (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`). `App.Use` registers app-level middleware. `App.Handler` freezes registration for `httptest`. `App.ListenAndServe` binds, runs process hooks, and shuts down when the context is canceled.
 
 The framework registers `GET /healthz` and `GET /readyz`. Privacy prefixes `/private` and `/strict` are reserved. Full contracts: [public Go API](docs/PUBLIC-API.md).
 
 External apps currently render `templ` at request time. The content compiler, SSG generator, packed packages, and `cmd/site` are not a public SDK yet.
+
+## Public API on this tree
+
+These capabilities are exported from `github.com/NullifiedSec/potato` today.
+
+### Middleware
+
+`Middleware` is `func(http.Handler) http.Handler`. `App.Use` registers app-level middleware. `Page.Middleware` and `Route.Middleware` wrap one handler. The first registered middleware is the outermost. App middleware runs after Potato's privacy, admission, body-bound, and CSRF policy.
+
+Built-ins:
+
+- `RequestID()` sanitizes an inbound `X-Request-Id` or generates one, stores it on the request context (`RequestIDFromContext`), and sets the response header.
+- `Recover(logger)` converts panics into a generic 500 and logs the panic value and stack. A nil logger uses `slog.Default`.
+- `AccessLog(logger)` writes a structured `slog` record after each request, including `request_id` when `RequestID` ran first.
+
+Register `RequestID()` **before** `Recover()` so panic logs include `request_id`. `examples/hello` uses that order:
+
+```go
+app.Use(potato.RequestID(), potato.Recover(nil), potato.AccessLog(nil))
+```
+
+### Binding and validation
+
+- `DecodeJSON[T](r, maxBytes)` reads a bounded body and decodes it with Potato's `strictjson` rules: unknown fields, duplicate keys, trailing data, and invalid UTF-8 are rejected.
+- `ParseForm(r, maxBytes)` reads a bounded `application/x-www-form-urlencoded` body. Query parameters are not mixed into the result.
+- `FormString` and `FormInt` read posted values.
+- Decode failures are `*BindError` with status 400 or 413. Field problems can be collected as `ValidationErrors`, which `WriteError` maps to 422.
+
+### Errors
+
+`HTTPError` is the client-safe failure shape (`status`, `code`, `message`, optional `fields`). Helpers: `BadRequest`, `UnprocessableEntity`, `NotFound`, `InternalError`. `WriteError` writes JSON or escaped HTML from `Accept`, sets `no-store`, and redacts 5xx bodies so internal details stay off the wire.
+
+### Signed cookies
+
+`NewCookieCodec(primary, previous...)` builds an HMAC-SHA256 `CookieCodec`. Each key must be at least 32 bytes. Previous keys are accepted so a rotation can still read cookies signed with the old key. `SetSigned` writes an HttpOnly cookie; `ReadSigned` verifies it. Zero `CookieOptions` keep Path `/`, HttpOnly, and SameSite Lax.
 
 ## What you get by default
 
