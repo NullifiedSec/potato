@@ -13,6 +13,7 @@ import (
 )
 
 type stagedDoc struct {
+	id          string
 	slug        string
 	title       string
 	description string
@@ -32,12 +33,12 @@ func compileDocuments(docs []stagedDoc) (map[string]template.HTML, error) {
 	defer os.RemoveAll(root)
 
 	for _, doc := range docs {
-		dir := filepath.Join(root, doc.slug)
+		dir := filepath.Join(root, doc.id)
 		if err := os.Mkdir(dir, 0o700); err != nil {
 			return nil, fmt.Errorf("content: staging %s: %w", doc.slug, err)
 		}
 		meta := compiler.Metadata{
-			ID:     doc.slug,
+			ID:     doc.id,
 			Author: doc.author,
 			Status: content.Published,
 			Locales: map[string]compiler.LocaleSource{
@@ -99,7 +100,7 @@ func extractArticleHTML(page []byte) (string, error) {
 			body = strings.TrimSpace(body[close+len("</p>"):])
 		}
 	}
-	if strings.Contains(body, "<script") || strings.Contains(body, "javascript:") {
+	if compiledHTMLUnsafe(body) {
 		return "", fmt.Errorf("compiled HTML failed safety check")
 	}
 	return body, nil

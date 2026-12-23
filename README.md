@@ -100,7 +100,7 @@ go run github.com/a-h/templ/cmd/templ@v0.3.1118 generate
 
 The framework registers `GET /healthz` and `GET /readyz`. Privacy prefixes `/private` and `/strict` are reserved. Full contracts: [public Go API](docs/PUBLIC-API.md).
 
-External apps currently render `templ` at request time. The content compiler, SSG generator, packed packages, and `cmd/site` are not a public SDK yet.
+External apps can render `templ` at request time, pack HTML with `ssg`, serve fingerprinted files with `assets`, and compile Markdown collections with `content`. `cmd/site` remains the reference-site developer tool, not a public SDK.
 
 ## Public API on this tree
 
@@ -115,6 +115,7 @@ Built-ins:
 - `RequestID()` sanitizes an inbound `X-Request-Id` or generates one, stores it on the request context (`RequestIDFromContext`), and sets the response header.
 - `Recover(logger)` converts panics into a generic 500 and logs the panic value and stack. A nil logger uses `slog.Default`.
 - `AccessLog(logger)` writes a structured `slog` record after each request, including `request_id` when `RequestID` ran first.
+- `Compress()` compresses eligible responses with gzip or Brotli according to `Accept-Encoding`. Equal qualities prefer Brotli. Bodies smaller than 1024 bytes stay identity. `CompressWithConfig(CompressConfig)` overrides `MinBytes`, gzip `Level`, `BrotliLevel`, and `ContentTypes`.
 
 Register `RequestID()` **before** `Recover()` so panic logs include `request_id`. `examples/hello` uses that order:
 
@@ -136,6 +137,15 @@ app.Use(potato.RequestID(), potato.Recover(nil), potato.AccessLog(nil))
 ### Signed cookies
 
 `NewCookieCodec(primary, previous...)` builds an HMAC-SHA256 `CookieCodec`. Each key must be at least 32 bytes. Previous keys are accepted so a rotation can still read cookies signed with the old key. `SetSigned` writes an HttpOnly cookie; `ReadSigned` verifies it. Zero `CookieOptions` keep Path `/`, HttpOnly, and SameSite Lax.
+
+### Subpackages
+
+- `github.com/NullifiedSec/potato/delivery` — `Negotiate`, `EncodingFor`, `SelectEncoding`, presentation profiles, and encoding names.
+- `github.com/NullifiedSec/potato/privacy` — cookie-free `standard` / `private` / `strict` namespaces: `Split`, `Path`, `Link`, `WithMode`, `FromContext`.
+- `github.com/NullifiedSec/potato/strictjson` — `Decode` rejects duplicate keys, trailing data, and invalid UTF-8.
+- `github.com/NullifiedSec/potato/assets` — `New(fsys, opts...)` fingerprints files; `Bundle.URL`, `Lookup`, `Hash`, and `Handler` serve immutable GET/HEAD responses with ETags. Options: `WithPrefix`, `WithGzip`, `WithUnhashed`, `WithMaxFileBytes`.
+- `github.com/NullifiedSec/potato/content` — `LoadFS` / `CompileFS` compile Markdown frontmatter. `Collection.List`, `BySlug`, `ByLocaleSlug`, `ByLocale`, `ByTag`, and `Len` query the result. Slugs are unique per locale.
+- `github.com/NullifiedSec/potato/ssg` — `New` / `Page` / `PageFunc` / `Bytes` / `Build` pack HTML once. `Bundle.Handler` serves identity or gzip with ETags; `Bundle.WriteDir` exports files. Options: `WithCacheControl`, `WithGzipSidecars`.
 
 ## What you get by default
 

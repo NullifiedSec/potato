@@ -286,6 +286,10 @@ func (b *Bundle) Handler() http.Handler {
 }
 
 func (b *Bundle) serveHTTP(w http.ResponseWriter, r *http.Request) {
+	if b == nil {
+		http.NotFound(w, r)
+		return
+	}
 	if r.Method != http.MethodGet && r.Method != http.MethodHead {
 		w.Header().Set("Allow", "GET, HEAD")
 		http.Error(w, "Method Not Allowed", http.StatusMethodNotAllowed)

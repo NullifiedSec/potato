@@ -38,8 +38,8 @@ type config struct {
 }
 
 // IncludeDrafts keeps documents marked draft in the collection.
-// List, BySlug, ByLocale, ByTag, and Len still omit drafts unless this
-// option is set.
+// List, BySlug, ByLocaleSlug, ByLocale, ByTag, and Len still omit drafts
+// unless this option is set.
 func IncludeDrafts() Option {
 	return func(c *config) { c.includeDrafts = true }
 }
@@ -66,7 +66,8 @@ type Document struct {
 // Collection is an immutable set of compiled documents.
 type Collection struct {
 	docs          []Document
-	bySlug        map[string]int
+	bySlug        map[string][]int
+	byLocaleSlug  map[string]int
 	includeDrafts bool
 }
 
@@ -112,22 +113,27 @@ func CompileFS(fsys fs.FS, opts ...Option) (*Collection, error) {
 		if err != nil {
 			return nil, err
 		}
-		if prev, ok := seen[doc.Slug]; ok {
-			return nil, fmt.Errorf("content: duplicate slug %q (%s and %s)", doc.Slug, prev, p)
+		key := localeSlugKey(doc.Locale, doc.Slug)
+		if prev, ok := seen[key]; ok {
+			return nil, fmt.Errorf("content: duplicate slug %q in locale %q (%s and %s)", doc.Slug, doc.Locale, prev, p)
 		}
-		seen[doc.Slug] = p
+		seen[key] = p
 		items = append(items, pending{path: p, doc: doc, body: body, raw: raw})
 	}
 
 	var staged []stagedDoc
-	for _, item := range items {
+	compileIDs := make([]string, len(items))
+	for i, item := range items {
 		if item.doc.Draft && !cfg.includeDrafts {
 			continue
 		}
 		if strings.TrimSpace(string(item.body)) == "" {
 			return nil, fmt.Errorf("content: %s: empty markdown body", item.path)
 		}
+		id := fmt.Sprintf("doc-%d", i)
+		compileIDs[i] = id
 		staged = append(staged, stagedDoc{
+			id:          id,
 			slug:        item.doc.Slug,
 			title:       item.doc.Title,
 			description: item.doc.Description,
@@ -141,11 +147,11 @@ func CompileFS(fsys fs.FS, opts ...Option) (*Collection, error) {
 	}
 
 	docs := make([]Document, 0, len(items))
-	for _, item := range items {
+	for i, item := range items {
 		if item.doc.Draft && !cfg.includeDrafts {
 			continue
 		}
-		html, ok := rendered[item.doc.Slug]
+		html, ok := rendered[compileIDs[i]]
 		if !ok {
 			return nil, fmt.Errorf("content: %s: compiled HTML missing", item.path)
 		}
@@ -159,11 +165,13 @@ func CompileFS(fsys fs.FS, opts ...Option) (*Collection, error) {
 		docs = append(docs, item.doc)
 	}
 	sortDocuments(docs)
-	index := make(map[string]int, len(docs))
+	bySlug := make(map[string][]int, len(docs))
+	byLocaleSlug := make(map[string]int, len(docs))
 	for i, doc := range docs {
-		index[doc.Slug] = i
+		bySlug[doc.Slug] = append(bySlug[doc.Slug], i)
+		byLocaleSlug[localeSlugKey(doc.Locale, doc.Slug)] = i
 	}
-	return &Collection{docs: docs, bySlug: index, includeDrafts: cfg.includeDrafts}, nil
+	return &Collection{docs: docs, bySlug: bySlug, byLocaleSlug: byLocaleSlug, includeDrafts: cfg.includeDrafts}, nil
 }
 
 // Len returns the number of documents visible in this collection.
@@ -175,7 +183,8 @@ func (c *Collection) Len() int {
 }
 
 // List returns visible documents newest-first. Equal dates break ties by
-// slug ascending. The returned slice and each Tags field are copies.
+// slug ascending, then locale ascending. The returned slice and each Tags
+// field are copies.
 func (c *Collection) List() []Document {
 	if c == nil {
 		return nil
@@ -184,11 +193,40 @@ func (c *Collection) List() []Document {
 }
 
 // BySlug returns a visible document by slug.
+//
+// If exactly one visible document uses slug, BySlug returns that document.
+// If several locales share slug, BySlug prefers locale "en" when present;
+// otherwise it returns the document whose locale is lexicographically first.
+// Use ByLocaleSlug for an exact locale match.
 func (c *Collection) BySlug(slug string) (Document, bool) {
 	if c == nil {
 		return Document{}, false
 	}
-	i, ok := c.bySlug[slug]
+	matches := c.bySlug[slug]
+	if len(matches) == 0 {
+		return Document{}, false
+	}
+	chosen := matches[0]
+	if len(matches) > 1 {
+		for _, i := range matches {
+			if c.docs[i].Locale == "en" {
+				chosen = i
+				break
+			}
+			if c.docs[i].Locale < c.docs[chosen].Locale {
+				chosen = i
+			}
+		}
+	}
+	return cloneDocument(c.docs[chosen]), true
+}
+
+// ByLocaleSlug returns a visible document for the given locale and slug.
+func (c *Collection) ByLocaleSlug(locale, slug string) (Document, bool) {
+	if c == nil {
+		return Document{}, false
+	}
+	i, ok := c.byLocaleSlug[localeSlugKey(locale, slug)]
 	if !ok {
 		return Document{}, false
 	}
@@ -527,8 +565,15 @@ func sortDocuments(docs []Document) {
 			}
 			return docs[i].Date.After(docs[j].Date)
 		}
-		return docs[i].Slug < docs[j].Slug
+		if docs[i].Slug != docs[j].Slug {
+			return docs[i].Slug < docs[j].Slug
+		}
+		return docs[i].Locale < docs[j].Locale
 	})
+}
+
+func localeSlugKey(locale, slug string) string {
+	return locale + "\x00" + slug
 }
 
 func cloneStrings(in []string) []string {

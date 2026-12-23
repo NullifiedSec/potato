@@ -309,9 +309,12 @@ func (b *Bundle) serve(w http.ResponseWriter, r *http.Request) {
 	if encoded {
 		h.Set("Content-Encoding", "gzip")
 	}
-	req := r.Clone(r.Context())
-	req.Header.Del("Range")
-	req.Header.Del("If-Range")
+	req := r
+	if r.Header.Get("Range") != "" || r.Header.Get("If-Range") != "" {
+		req = r.Clone(r.Context())
+		req.Header.Del("Range")
+		req.Header.Del("If-Range")
+	}
 	http.ServeContent(w, req, item.fingerName, time.Time{}, bytes.NewReader(body))
 }
 
