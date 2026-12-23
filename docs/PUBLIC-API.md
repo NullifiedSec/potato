@@ -55,7 +55,7 @@ hooks run only when a `Server` binds a listener. `GET /healthz` and
 `GET /readyz` are registered by the framework. Privacy prefixes `/private`
 and `/strict` are reserved and applied by request policy.
 
-A runnable fixture lives in `examples/hello`.
+Runnable fixtures live in `examples/hello` and `examples/blog`.
 
 ## Route contracts
 
