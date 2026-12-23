@@ -157,6 +157,112 @@ func TestJSONFrontmatterAndIndexSlug(t *testing.T) {
 	}
 }
 
+func TestSecurityArticleAllowsJavascriptProse(t *testing.T) {
+	col, err := LoadFS(fstest.MapFS{
+		"xss-notes.md": {Data: []byte("---\ntitle: XSS Notes\n---\nDiscuss javascript:alert(1) in prose.\n\n```html\n<a href=\"javascript:alert(1)\">x</a>\n```\n")},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc, ok := col.BySlug("xss-notes")
+	if !ok {
+		t.Fatal("missing security article")
+	}
+	html := string(doc.HTML)
+	if !strings.Contains(html, "javascript:alert(1)") {
+		t.Fatalf("prose/code mention missing: %s", html)
+	}
+	if strings.Contains(html, "<script") || strings.Contains(strings.ToLower(html), `href="javascript:`) || strings.Contains(strings.ToLower(html), `href='javascript:`) {
+		t.Fatalf("unsafe html: %s", html)
+	}
+}
+
+func TestJavascriptLinksRejected(t *testing.T) {
+	col, err := LoadFS(fstest.MapFS{
+		"link.md": {Data: []byte("---\ntitle: Link\n---\n[click](javascript:alert(1))\n")},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	doc, _ := col.BySlug("link")
+	html := strings.ToLower(string(doc.HTML))
+	if strings.Contains(html, `href="javascript:`) || strings.Contains(html, `href='javascript:`) || strings.Contains(html, "href=javascript:") {
+		t.Fatalf("javascript href survived: %s", doc.HTML)
+	}
+
+	if _, err := extractArticleHTML([]byte(`<article><h1>T</h1><p><a href="javascript:alert(1)">x</a></p></article>`)); err == nil {
+		t.Fatal("expected href javascript rejection")
+	}
+	if _, err := extractArticleHTML([]byte(`<article><h1>T</h1><p><a HREF = ' javascript:alert(1) '>x</a></p></article>`)); err == nil {
+		t.Fatal("expected spaced href javascript rejection")
+	}
+	if _, err := extractArticleHTML([]byte(`<article><h1>T</h1><p>Discuss javascript:alert(1) here.</p></article>`)); err != nil {
+		t.Fatalf("prose javascript rejected: %v", err)
+	}
+	if _, err := extractArticleHTML([]byte(`<article><h1>T</h1><img src="javascript:alert(1)"></article>`)); err == nil {
+		t.Fatal("expected src javascript rejection")
+	}
+	if _, err := extractArticleHTML([]byte(`<article><h1>T</h1><form action="javascript:alert(1)"></form></article>`)); err == nil {
+		t.Fatal("expected action javascript rejection")
+	}
+	if _, err := extractArticleHTML([]byte(`<article><h1>T</h1><p data-href="javascript:alert(1)">ok</p></article>`)); err != nil {
+		t.Fatalf("data-href should not match href: %v", err)
+	}
+}
+
+func TestLocaleScopedSlugs(t *testing.T) {
+	col, err := LoadFS(fstest.MapFS{
+		"en/post.md":  {Data: []byte("---\ntitle: English Post\nlocale: en\ndate: 2026-01-02\n---\nEnglish body.\n")},
+		"fr/post.md":  {Data: []byte("---\ntitle: French Post\nlocale: fr\ndate: 2026-01-01\n---\nFrench body.\n")},
+		"bn/other.md": {Data: []byte("---\ntitle: Other\nlocale: bn\n---\nOther body.\n")},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if col.Len() != 3 {
+		t.Fatalf("len=%d", col.Len())
+	}
+	en, ok := col.ByLocaleSlug("en", "post")
+	if !ok || en.Title != "English Post" || en.Locale != "en" {
+		t.Fatalf("en post: %#v %v", en, ok)
+	}
+	fr, ok := col.ByLocaleSlug("fr", "post")
+	if !ok || fr.Title != "French Post" || fr.Locale != "fr" {
+		t.Fatalf("fr post: %#v %v", fr, ok)
+	}
+	if _, ok := col.ByLocaleSlug("de", "post"); ok {
+		t.Fatal("missing locale should not match")
+	}
+	shared, ok := col.BySlug("post")
+	if !ok || shared.Locale != "en" || shared.Title != "English Post" {
+		t.Fatalf("BySlug prefers en: %#v %v", shared, ok)
+	}
+	only, ok := col.BySlug("other")
+	if !ok || only.Locale != "bn" {
+		t.Fatalf("unique slug: %#v %v", only, ok)
+	}
+
+	noEN, err := LoadFS(fstest.MapFS{
+		"fr/post.md": {Data: []byte("---\ntitle: French Post\nlocale: fr\n---\nFrench body.\n")},
+		"bn/post.md": {Data: []byte("---\ntitle: Bangla Post\nlocale: bn\n---\nBangla body.\n")},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	picked, ok := noEN.BySlug("post")
+	if !ok || picked.Locale != "bn" {
+		t.Fatalf("BySlug lexicographic locale: %#v %v", picked, ok)
+	}
+
+	_, err = LoadFS(fstest.MapFS{
+		"a.md": {Data: []byte("---\ntitle: A\nslug: same\nlocale: en\n---\nBody A.\n")},
+		"b.md": {Data: []byte("---\ntitle: B\nslug: same\nlocale: en\n---\nBody B.\n")},
+	})
+	if err == nil || !strings.Contains(err.Error(), "duplicate slug") {
+		t.Fatalf("same-locale duplicate: %v", err)
+	}
+}
+
 func TestCompileFSAliasAndNilFS(t *testing.T) {
 	if _, err := LoadFS(nil); err == nil {
 		t.Fatal("expected nil fs error")

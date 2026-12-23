@@ -430,6 +430,43 @@ func TestPackerAliasAndEmptyBundle(t *testing.T) {
 	}
 }
 
+func TestNilBundleHandler(t *testing.T) {
+	t.Parallel()
+	rec := httptest.NewRecorder()
+	(*Bundle)(nil).Handler().ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/", nil))
+	if rec.Code != http.StatusNotFound {
+		t.Fatalf("nil handler: %d", rec.Code)
+	}
+}
+
+func TestWriteDirRejectsLeafSymlink(t *testing.T) {
+	t.Parallel()
+	outside := t.TempDir()
+	secret := filepath.Join(outside, "secret.html")
+	if err := os.WriteFile(secret, []byte("keep"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	root := t.TempDir()
+	if err := os.Symlink(secret, filepath.Join(root, "index.html")); err != nil {
+		t.Fatal(err)
+	}
+	site := New()
+	if err := site.Bytes("/", []byte("root")); err != nil {
+		t.Fatal(err)
+	}
+	bundle, err := site.Build(context.Background())
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := bundle.WriteDir(root); err == nil {
+		t.Fatal("expected leaf symlink to fail")
+	}
+	got, err := os.ReadFile(secret)
+	if err != nil || string(got) != "keep" {
+		t.Fatalf("symlink target overwritten: %q %v", got, err)
+	}
+}
+
 func TestETagMatch(t *testing.T) {
 	t.Parallel()
 	etag := `"abc"`

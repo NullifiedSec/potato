@@ -344,6 +344,33 @@ func TestDotfileFingerprint(t *testing.T) {
 	}
 }
 
+func TestRangeAndIfRangeStillServeFullBody(t *testing.T) {
+	body := []byte("body{color:blue}")
+	b := mustBundle(t, fstest.MapFS{"app.css": {Data: body}})
+	url := b.URL("app.css")
+
+	plain := serve(b, http.MethodGet, url, nil)
+	if plain.Code != 200 || !bytes.Equal(plain.Body.Bytes(), body) {
+		t.Fatalf("plain: %d %q", plain.Code, plain.Body.Bytes())
+	}
+
+	ranged := serve(b, http.MethodGet, url, http.Header{"Range": {"bytes=0-3"}})
+	if ranged.Code != 200 || !bytes.Equal(ranged.Body.Bytes(), body) {
+		t.Fatalf("range stripped: %d %q", ranged.Code, ranged.Body.Bytes())
+	}
+	if ranged.Header().Get("Content-Range") != "" {
+		t.Fatalf("range honored: %s", ranged.Header().Get("Content-Range"))
+	}
+
+	ifRange := serve(b, http.MethodGet, url, http.Header{
+		"Range":    {"bytes=0-3"},
+		"If-Range": {plain.Header().Get("ETag")},
+	})
+	if ifRange.Code != 200 || !bytes.Equal(ifRange.Body.Bytes(), body) {
+		t.Fatalf("if-range stripped: %d %q", ifRange.Code, ifRange.Body.Bytes())
+	}
+}
+
 func TestConcurrentHandler(t *testing.T) {
 	b := mustBundle(t, fstest.MapFS{"app.css": {Data: []byte("race{}")}})
 	url := b.URL("app.css")

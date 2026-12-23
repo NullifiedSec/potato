@@ -30,7 +30,7 @@ Each benchmark calls `b.ReportAllocs()` and `b.ResetTimer()` after setup. Result
 | CPU | Intel Xeon Processor, 4 cores / 4 threads, 1 socket |
 | GOMAXPROCS | 4 (default; `go env GOMAXPROCS` unset) |
 | Memory | 16387336 kB MemTotal |
-| Commit under test | benchmark sources on `cursor/reproducible-benchmarks-d5ab`, based on `bootstrap/framework` `75e8690` |
+| Commit under test | Phase 6 polish sources on `cursor/phase6-polish-docs-benchmarks-ceaf`, based on `bootstrap/framework` `9c5b84c` |
 
 These are **in-process** `httptest.ResponseRecorder` measurements. They exclude TCP, TLS, kernel sockets, reverse proxies, and disk. They are useful for regression comparison on similar hardware. They are not live origin throughput.
 
@@ -188,6 +188,55 @@ These were already in the tree and ran in the same command:
 
 Warm sitemap snapshot reuse is a cache hit on a precomputed body. Uncached construction is a different workload from HTML dispatch.
 
+## Phase 6 public packages
+
+These benches were added with the public `Compress` middleware and the `assets` / `ssg` handlers. Results are the median of three `go test -bench -benchmem -count=3` runs on the same machine as the tables above.
+
+Reproduce:
+
+```sh
+go test -run='^$' -bench='BenchmarkCompress|BenchmarkBundleHandler' -benchmem -count=3 . ./assets ./ssg
+```
+
+### `Compress()` middleware
+
+Handlers wrote compressible HTML (2841 bytes) or JSON (2114 bytes), a 2-byte `ok` body, or a 12-byte PNG-like payload with `Content-Type: image/png`. Each iteration used `httptest.ResponseRecorder`.
+
+| Benchmark | ns/op | B/op | allocs/op |
+| --- | ---: | ---: | ---: |
+| `BenchmarkCompress/html-brotli` | 24257 | 5736 | 22 |
+| `BenchmarkCompress/html-gzip` | 39876 | 5181 | 22 |
+| `BenchmarkCompress/json-brotli` | 22702 | 4295 | 21 |
+| `BenchmarkCompress/json-gzip` | 37242 | 4027 | 21 |
+| `BenchmarkCompress/small-passthrough` | 890.1 | 1264 | 13 |
+| `BenchmarkCompress/incompressible-passthrough` | 881.2 | 1264 | 13 |
+
+On this fixture, Brotli HTML was faster than gzip HTML (24257 vs 39876 ns/op) at the default Brotli quality 6 and gzip default level. Small and incompressible bodies skipped compression and measured under 1 µs/op. `html-brotli` B/op varied across the three runs (5447, 5736, 5776); the median is reported.
+
+### `assets.Bundle.Handler()`
+
+Bundle: one CSS file of 2240 identity bytes, built with `WithGzip()`. Requests used the fingerprinted URL. Identity and gzip GETs omit `Range` / `If-Range`, so the handler does not clone the request.
+
+| Benchmark | ns/op | B/op | allocs/op |
+| --- | ---: | ---: | ---: |
+| `BenchmarkBundleHandler/get-identity` | 2780 | 5820 | 19 |
+| `BenchmarkBundleHandler/get-gzip` | 1826 | 1400 | 20 |
+| `BenchmarkBundleHandler/if-none-match` | 1350 | 1104 | 13 |
+
+Gzip GET writes a smaller body than identity, so it measured faster here. The 304 path still goes through `http.ServeContent` and allocated 13 objects in this harness.
+
+### `ssg.Bundle.Handler()`
+
+Bundle: one packed HTML document of 2041 identity bytes, with a precomputed gzip sidecar.
+
+| Benchmark | ns/op | B/op | allocs/op |
+| --- | ---: | ---: | ---: |
+| `BenchmarkBundleHandler/get-identity` | 1574 | 3140 | 15 |
+| `BenchmarkBundleHandler/get-gzip` | 1379 | 1248 | 17 |
+| `BenchmarkBundleHandler/if-none-match` | 1193 | 1092 | 15 |
+
+Packed HTML dispatch is in the same microsecond class as the asset handler. These numbers include `httptest` recorder setup and body copies; they are not live origin throughput.
+
 ## Where plain stdlib is faster
 
 Verified on this machine, for these fixtures:
@@ -221,5 +270,6 @@ The following were **not** measured in this run:
 - Repeatability on other CPUs, kernels, or Go patch versions
 - Production RSS, p99 latency, or energy use
 - Any claim that Potato is faster than `net/http` + `templ` for equivalent work
+- Live compression ratios or CDN behavior for `Compress()`, `assets`, or `ssg`
 
 Re-run the commands in [How to reproduce](#how-to-reproduce) on the target machine before using these numbers for a release decision. Compare medians, not a single noisy sample.

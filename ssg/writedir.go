@@ -81,6 +81,13 @@ func writeContained(root, rel string, data []byte) error {
 	if err := contain(root, resolvedTarget); err != nil {
 		return err
 	}
+	if info, err := os.Lstat(resolvedTarget); err == nil {
+		if info.Mode()&os.ModeSymlink != 0 {
+			return fmt.Errorf("ssg: refusing to write through symlink %s", resolvedTarget)
+		}
+	} else if !os.IsNotExist(err) {
+		return fmt.Errorf("ssg: stat %s: %w", resolvedTarget, err)
+	}
 	if err := os.WriteFile(resolvedTarget, data, 0o644); err != nil {
 		return fmt.Errorf("ssg: write %s: %w", resolvedTarget, err)
 	}
