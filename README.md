@@ -2,6 +2,8 @@
 
 See [ARCHITECTURE.md](ARCHITECTURE.md) for accepted direction and qualification requirements, and [PROGRESS.md](PROGRESS.md) for implemented slices and remaining work.
 
+External Go modules can import the public framework API (`App`, `Server`, `Config`) plus `delivery`, `privacy` and `strictjson`. See [public Go API](docs/PUBLIC-API.md) and `examples/hello`. The bundled `cmd/server` / `cmd/site` tools remain the default site engine.
+
 Potato is a Go-native web framework with a self-rendered documentation portal. Its default app is a framework reference fixture, not a production certification. Go 1.26+, Node/npm for build-time math, and access to pinned Go/npm dependencies are needed for a fresh build. Production needs only the compiled executable. The default listener is loopback-only.
 
 ```sh

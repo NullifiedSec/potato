@@ -1,16 +1,16 @@
 # Typed route contracts
 
-Milestone 23 establishes the internal registry shared by the server and its build catalog. It is intentionally an internal API, not yet a published application SDK.
+Milestone 23 establishes the internal registry shared by the server and its build catalog. The public framework App now consumes the same contract rules; see [public Go API](PUBLIC-API.md).
 
 ## Registration and validation
 
 - internal/routing.Contract declares a stable ID, Go ServeMux pattern, route kind, cache policy, privacy scope, content dependency and optional OpenAPI operation ID.
 - internal/application.Page pairs SSG, SSR or hybrid rendering with the applicable typed callbacks. internal/site/catalog remains a compatibility alias over the application definition. Catalog validation runs before generation and runtime construction; missing callbacks, unsafe artifact IDs, conflicting patterns and unknown hybrid fragments fail before serving.
-- Site routes use GET patterns with implicit HEAD handling. API routes intentionally use path-only patterns so their existing dispatcher retains method errors and RFC 9457 responses. Explicit API and privacy-prefix namespaces are reserved for the engine.
-- Registry registration validates the declaration and delegates wildcard/conflict checks to Go ServeMux. Duplicate IDs, duplicate operation IDs, nil handlers and invalid policy combinations fail at construction. Register during initialization only; no mutation after dispatch begins.
+- Site routes declare an explicit method. GET patterns keep implicit HEAD handling. `POST`, `PUT`, `PATCH` and `DELETE` are accepted only with kind `action` and a bounded `maxBodyBytes`. API routes intentionally use path-only patterns so their existing dispatcher retains method errors and RFC 9457 responses. Explicit API and privacy-prefix namespaces are reserved for the engine.
+- Registry registration validates the declaration and delegates wildcard/conflict checks to Go ServeMux, including `{name}` and `{path...}` parameters. Duplicate IDs, duplicate operation IDs, nil handlers and invalid policy combinations fail at construction. Register during initialization only; no mutation after dispatch begins.
 - Runtime dispatch uses the existing native router and existing admission/privacy/observability wrappers. There is no route-inventory lookup in the request path. Content generation swaps preserve the same route contracts, with each inventory owned by its generation.
 
-The cache, privacy and content-dependency fields document current policy; they are not an authorization mechanism, a cache invalidation scheduler, or an automatic middleware generator. Existing handlers enforce publication windows, no-store, fingerprinted CSS exceptions, standard-only discovery/docs and API dispatch. No new permissions or writable routes are introduced. Application composition and process hooks are now available; see [application composition](APPLICATION.md). Authenticated/custom wildcard routes, explicit content dependency graphs and broader method support remain future work.
+The cache, privacy and content-dependency fields document current policy; they are not an authorization mechanism, a cache invalidation scheduler, or an automatic middleware generator. Existing handlers enforce publication windows, no-store, fingerprinted CSS exceptions, standard-only discovery/docs and API dispatch. The default site engine still registers only bodyless GET routes. The public App enforces body bounds, no-store, privacy scope and same-origin checks on mutating routes. Application composition and process hooks are now available; see [application composition](APPLICATION.md). Authenticated routes and explicit content dependency graphs remain future work.
 
 ## Inspect actual configured routes
 

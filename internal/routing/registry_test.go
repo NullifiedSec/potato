@@ -23,10 +23,21 @@ func TestRegistryValidation(t *testing.T) {
 		{ID: "unknown", Pattern: "GET /other", Kind: "unknown", Cache: NoStore, Scope: AllPrivacy},
 		{ID: "cache", Pattern: "GET /other", Kind: SSR, Cache: FingerprintedCSS, Scope: AllPrivacy},
 		{ID: "scope", Pattern: "GET /other", Kind: SSR, Cache: NoStore},
+		{ID: "get-body", Pattern: "GET /body", Kind: SSR, Cache: NoStore, Scope: AllPrivacy, MaxBodyBytes: 16},
+		{ID: "unbounded", Pattern: "POST /write", Kind: Action, Cache: NoStore, Scope: AllPrivacy},
+		{ID: "head", Pattern: "HEAD /head", Kind: SSR, Cache: NoStore, Scope: AllPrivacy},
 	} {
 		if err := r.Register(c, h); err == nil {
 			t.Fatalf("accepted %+v", c)
 		}
+	}
+	post := Contract{ID: "write", Pattern: "POST /write", Kind: Action, Cache: NoStore, Scope: AllPrivacy, MaxBodyBytes: DefaultMaxBodyBytes}
+	if err := r.Register(post, h); err != nil {
+		t.Fatal(err)
+	}
+	wild := sample("files", "GET /files/{path...}")
+	if err := r.Register(wild, h); err != nil {
+		t.Fatal(err)
 	}
 	if err := r.Register(sample("nil", "GET /nil"), nil); err == nil {
 		t.Fatal("accepted nil handler")
@@ -35,11 +46,11 @@ func TestRegistryValidation(t *testing.T) {
 		t.Fatal(err)
 	}
 	rows := r.Contracts()
-	if len(rows) != 2 || rows[0].ID != "other" {
+	if len(rows) != 4 || rows[0].ID != "files" {
 		t.Fatal(rows)
 	}
 	rows[0].ID = "changed"
-	if r.Contracts()[0].ID != "other" {
+	if r.Contracts()[0].ID != "files" {
 		t.Fatal("inventory mutated")
 	}
 	w := httptest.NewRecorder()
