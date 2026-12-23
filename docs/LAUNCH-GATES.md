@@ -48,7 +48,11 @@ published-port trials: both profiles failed with
 27,011 stress successes and 530 resets; absolute 0.25 CPU/64 MiB
 recorded 27,010 successes and 280 resets. Paced phases stayed at 1,200
 successes and zero errors. No OOM or memory.max events. Stress
-throughput collapsed to about 893 req/s on both CPU quotas.
+throughput collapsed to about 893 req/s on both CPU quotas. Those
+official-runner figures are one trial per profile (runner default
+`--repeat` is 1), not a median of repeated runs. A later A/B trial of
+the same 0.25 CPU/64 MiB published-port path recorded 27,050 successes
+and 273 resets.
 
 A/B with the same binary and 0.25 CPU/64 MiB limits, client outside the
 server cgroup:
