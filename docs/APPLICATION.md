@@ -5,8 +5,10 @@ default `cmd/server` and `cmd/site` binaries inject that definition. Engine
 runtime, generation and catalog helpers accept an injected
 application.Definition and do not import the reference app. Catalog helpers
 remain type and artifact aliases; no duplicate route declarations are
-required. This is a compile-time, trusted, internal Go interface, not a
-published SDK or sandbox for untrusted plugins.
+required. This remains the bundled site-engine composition path: a
+compile-time, trusted, internal Go interface, not a sandbox for untrusted
+plugins. External modules should use the public `potato.App` API in
+[public Go API](PUBLIC-API.md) rather than importing `internal/`.
 
 The shared document shell does not include `/demo/ssr`, `/demo/hybrid` or
 `/docs` navigation. The reference pages add those links themselves. Native

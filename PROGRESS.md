@@ -336,3 +336,10 @@ Official POTATOTEST++ mascot adopted at the user’s request: potatotest/mascot.
 ## Repository separation
 
 Framework history and launch-gate work preserved in the dedicated Potato repository. Historical absolute paths and qualification hashes refer to the original workspace; the local module is now github.com/NullifiedSec/potato. The personal site will consume a pinned source revision, not duplicate the engine.
+
+## Phase 2A: minimal importable public Go API
+
+- Public `potato` package with `App`, `Server`, `Config`, page/route/hook registration, `Handler` for httptest and listener lifecycle. Narrow public `delivery`, `privacy` and `strictjson` packages re-export the existing implementations. Remaining engine code stays under `internal/`. `cmd/server` and `cmd/site` are unchanged.
+- Route registry now accepts Go ServeMux parameters/wildcards and mutating methods with kind `action` plus bounded `maxBodyBytes`. Public App policy keeps GET bodyless, enforces no-store and privacy namespaces, and rejects cross-origin mutating requests. Default site engine remains GET-only and bodyless.
+- External proof: `package potato_test` and `examples/hello` import only public packages, register a templ page plus a parameterized mutating route, and serve through httptest and a real listener.
+- Verified: `go test -race ./...`, `go vet ./...` and `make check` passed. Live `examples/hello` listener returned the templ page, strict-mode page, same-origin POST, cross-origin 403 and GET-body 400. No new third-party dependency. Content compiler/SSG remain unpublished. Browser, POTATOTEST++ and production deployment were not rerun.
