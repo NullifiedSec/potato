@@ -1,6 +1,6 @@
 # Engine progress ledger
 
-Updated: 2026-11-25 (Asia/Dhaka).
+Updated: 2026-12-23 (Asia/Dhaka).
 Source of architectural requirements: ARCHITECTURE.md. This ledger records delivered slices, evidence, and remaining work; it is not a production-readiness certificate. Update it after each milestone, with actual test outcomes and known limitations. Actual portfolio design and content remain deferred.
 
 ## Completed implementation slices
@@ -281,6 +281,12 @@ Reports: .build/potatotest/qualification-002/report.json and report.md. Full bro
 - 30s paced +30s stress container 1CPU/128MiB passed; quarter-CPU/64MiB paced passed but stress 81 resets/27001 successes, no OOM; failure retained. Direct 10s quarter-CPU trials 100ms/20ms quota periods zero errors, p99 60.22/29.52ms respectively; cause of container resets unconfirmed. Brotli compiler hotspot measured, Q6 only >=64KiB yields 1.617s/497769440 B cumulative allocated vs Q11 2.843s/1240066936 B (+14.42% heavy fixture Brotli bytes; existing generated files and executable identical).
 - Client 28/28, six incomplete color-contrast checks remain; disposable user systemd rollback 11/11; no production changes. Evidence .build/launch-gate-001/; detailed [launch gates](docs/LAUNCH-GATES.md). Feature freeze: begin actual personal website; retest real portfolio at launch, defer unrelated engine expansions.
 
+## Feature-freeze revision (2026-12-23)
+
+- The 2026-12-02 freeze remains the historical record: unrelated engine expansions were deferred so personal-site work could begin, and production ingress/activation stayed operator-gated.
+- Next phase scope: decouple the built-in reference site from the engine core; extract a minimal importable public Go API so nullifiedsec.com can drop scripts/build.py source-composition; prove that contract on nullifiedsec.com.
+- Unrelated feature creep stays out of scope. Production deployment, public ingress, and the remaining architecture checklist stay separately gated.
+
 ## Remaining work (architecture coverage)
 
 - [ ] Initial typed route registry, compile-time application composition and process lifecycle hooks implemented; broader app/developer API and generation hooks; full preference propagation across navigation (search form/switch now preserves explicit preference and query).
@@ -320,7 +326,7 @@ These are historical observations, not promises. Body sizes omit headers/TLS; me
 
 ## Operational state
 
-Local project at /home/nullifiedsec/Documents/nullifiedsec.com. Private GitHub origin initialized and five signed baseline commits pushed; bootstrap/engine-baseline is the default branch. Local feat/native-documentation contains uncommitted documentation and launch-gate work. No production deployment. Development defaults to loopback. Go 1.26 module; observed installed Go 1.27.4-X:nodwarf5. No production infrastructure changes.
+Dedicated Potato repository github.com/NullifiedSec/potato; default branch bootstrap/framework; Go module github.com/NullifiedSec/potato. Historical qualification evidence still refers to the original nullifiedsec.com workspace. GitHub Actions workflow Engine qualification is active on bootstrap/framework. No production deployment. Development defaults to loopback. Go 1.26 module. No production infrastructure changes.
 
 ## Mascot — 2026-11-25
 

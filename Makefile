@@ -1,14 +1,17 @@
 GO ?= go
 TEMPL_VERSION := v0.3.1118
 
-.PHONY: generate check build dev release math-tools scalar-tools client-tools asset-tools
+.PHONY: generate check bench build dev release math-tools scalar-tools client-tools asset-tools
 generate:
 	$(GO) run github.com/a-h/templ/cmd/templ@$(TEMPL_VERSION) generate
 	$(GO) run ./cmd/site generate
 
 check: generate
-	$(GO) test ./...
+	$(GO) test -race ./...
 	$(GO) vet ./...
+
+bench:
+	$(GO) test -run=^$$ -bench=. -benchmem ./...
 
 build: check
 	$(GO) build -trimpath -o bin/site ./cmd/server
