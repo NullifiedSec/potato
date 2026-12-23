@@ -19,7 +19,7 @@ const testOrigin = "https://example.test"
 func TestDiscoveryVisibility(t *testing.T) {
 	start := time.Date(2099, 1, 1, 0, 0, 0, 0, time.UTC)
 	now := start.Add(-time.Second)
-	h := newServiceWithOrigin(slog.New(slog.NewTextHandler(io.Discard, nil)), func() time.Time { return now }, testOrigin)
+	h := newServiceWithOrigin(slog.New(slog.NewTextHandler(io.Discard, nil)), func() time.Time { return now }, testOrigin, testApp())
 	get := func(method, path string, code int) *httptest.ResponseRecorder {
 		t.Helper()
 		r := httptest.NewRequest(method, path, nil)
@@ -152,7 +152,7 @@ func TestDiscoveryDisabledAndErrors(t *testing.T) {
 			t.Fatal("robots not disabled")
 		}
 	}
-	enabled := newServiceWithOrigin(slog.New(slog.NewTextHandler(io.Discard, nil)), time.Now, testOrigin)
+	enabled := newServiceWithOrigin(slog.New(slog.NewTextHandler(io.Discard, nil)), time.Now, testOrigin, testApp())
 	for _, path := range []string{"/en/", "/en/blog", "/en/blog/engine-fixture"} {
 		r := httptest.NewRequest("GET", path, nil)
 		r.Header.Set("Accept-Encoding", "*;q=0")

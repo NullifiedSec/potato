@@ -1,17 +1,17 @@
 package site
 
 import (
-	"io"
-	"log/slog"
 	"github.com/NullifiedSec/potato/internal/config"
 	"github.com/NullifiedSec/potato/internal/routing"
+	"io"
+	"log/slog"
 	"strings"
 	"testing"
 )
 
 func TestRouteInventory(t *testing.T) {
 	for _, enabled := range []bool{false, true} {
-		s, err := NewConfiguredService(slog.New(slog.NewTextHandler(io.Discard, nil)), config.Config{APIEnabled: enabled})
+		s, err := NewConfiguredService(slog.New(slog.NewTextHandler(io.Discard, nil)), config.Config{APIEnabled: enabled}, testApp())
 		if err != nil {
 			t.Fatal(err)
 		}

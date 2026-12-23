@@ -8,14 +8,14 @@ import (
 	"path/filepath"
 	"strings"
 
-	"github.com/a-h/templ"
 	"github.com/NullifiedSec/potato/internal/buildcompress"
 	"github.com/NullifiedSec/potato/internal/content"
 	"github.com/NullifiedSec/potato/internal/delivery"
 	documentation "github.com/NullifiedSec/potato/internal/documentation"
 	"github.com/NullifiedSec/potato/internal/privacy"
-	"github.com/NullifiedSec/potato/internal/site/views"
 	"github.com/NullifiedSec/potato/internal/strictjson"
+	"github.com/NullifiedSec/potato/internal/views"
+	"github.com/a-h/templ"
 )
 
 // Documentation sources are explicitly allowlisted, not discovered from

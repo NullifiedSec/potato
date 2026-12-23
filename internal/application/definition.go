@@ -3,12 +3,12 @@ package application
 
 import (
 	"fmt"
-	"github.com/a-h/templ"
-	"net/http"
 	"github.com/NullifiedSec/potato/internal/content"
 	"github.com/NullifiedSec/potato/internal/delivery"
 	"github.com/NullifiedSec/potato/internal/privacy"
 	"github.com/NullifiedSec/potato/internal/routing"
+	"github.com/a-h/templ"
+	"net/http"
 	"regexp"
 	"strings"
 	"time"
@@ -45,6 +45,9 @@ type Definition struct {
 	Pages     []Page
 	Fragments map[string]templ.Component
 	Hooks     []Hook
+	// Documentation opts into the native /docs portal. Consumer applications
+	// leave this false unless they explicitly want those engine routes.
+	Documentation bool
 }
 
 // Freeze copies declarations; callbacks remain trusted, immutable code.
@@ -55,7 +58,7 @@ func (d Definition) Freeze() (Definition, error) {
 	if err := validateHooks(d.Hooks); err != nil {
 		return Definition{}, err
 	}
-	out := Definition{Pages: append([]Page(nil), d.Pages...), Hooks: append([]Hook(nil), d.Hooks...), Fragments: make(map[string]templ.Component, len(d.Fragments))}
+	out := Definition{Pages: append([]Page(nil), d.Pages...), Hooks: append([]Hook(nil), d.Hooks...), Fragments: make(map[string]templ.Component, len(d.Fragments)), Documentation: d.Documentation}
 	for k, v := range d.Fragments {
 		out.Fragments[k] = v
 	}

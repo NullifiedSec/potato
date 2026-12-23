@@ -11,9 +11,9 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/NullifiedSec/potato/internal/assets"
 	"github.com/NullifiedSec/potato/internal/delivery"
 	"github.com/NullifiedSec/potato/internal/privacy"
-	"github.com/NullifiedSec/potato/internal/site/assets"
 )
 
 // Package contract must change when article template or rendering semantics

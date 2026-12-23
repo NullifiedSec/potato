@@ -1,10 +1,10 @@
 package site
 
 import (
+	"github.com/NullifiedSec/potato/internal/config"
 	"io"
 	"log/slog"
 	"net/http/httptest"
-	"github.com/NullifiedSec/potato/internal/config"
 	"strings"
 	"testing"
 )
@@ -25,7 +25,7 @@ func TestSearchPreferencePreserved(t *testing.T) {
 func TestDirectPackageConfigRejectsHalfPair(t *testing.T) {
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
 	for _, cfg := range []config.Config{{ContentSHA256: strings.Repeat("a", 64)}, {ContentPackage: "relative", ContentSHA256: strings.Repeat("a", 64)}} {
-		if _, err := NewConfiguredService(logger, cfg); err == nil {
+		if _, err := NewConfiguredService(logger, cfg, testApp()); err == nil {
 			t.Fatal("accepted invalid package selection")
 		}
 	}

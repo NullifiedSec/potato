@@ -3,11 +3,11 @@ package compiler
 import (
 	"bytes"
 	"context"
-	"github.com/a-h/templ"
 	"github.com/NullifiedSec/potato/internal/content"
 	"github.com/NullifiedSec/potato/internal/delivery"
 	"github.com/NullifiedSec/potato/internal/privacy"
-	"github.com/NullifiedSec/potato/internal/site/views"
+	"github.com/NullifiedSec/potato/internal/views"
+	"github.com/a-h/templ"
 )
 
 func previewDocument(m Metadata, l LocaleSource, locale, dir string, source []byte) ([]byte, error) {

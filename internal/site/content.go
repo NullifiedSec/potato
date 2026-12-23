@@ -13,7 +13,7 @@ import (
 	"github.com/NullifiedSec/potato/internal/hotcache"
 	"github.com/NullifiedSec/potato/internal/privacy"
 	"github.com/NullifiedSec/potato/internal/routing"
-	"github.com/NullifiedSec/potato/internal/site/views"
+	"github.com/NullifiedSec/potato/internal/views"
 )
 
 func compiledContent() *content.Bundle {

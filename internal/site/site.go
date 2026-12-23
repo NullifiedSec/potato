@@ -14,12 +14,10 @@ import (
 	"time"
 
 	"fmt"
-	"github.com/a-h/templ"
-	"io/fs"
 	"github.com/NullifiedSec/potato/internal/admission"
 	"github.com/NullifiedSec/potato/internal/api"
-	"github.com/NullifiedSec/potato/internal/app"
 	"github.com/NullifiedSec/potato/internal/application"
+	"github.com/NullifiedSec/potato/internal/assets"
 	"github.com/NullifiedSec/potato/internal/config"
 	"github.com/NullifiedSec/potato/internal/content"
 	"github.com/NullifiedSec/potato/internal/delivery"
@@ -28,9 +26,10 @@ import (
 	"github.com/NullifiedSec/potato/internal/observability"
 	"github.com/NullifiedSec/potato/internal/privacy"
 	"github.com/NullifiedSec/potato/internal/routing"
-	"github.com/NullifiedSec/potato/internal/site/assets"
 	"github.com/NullifiedSec/potato/internal/site/catalog"
-	"github.com/NullifiedSec/potato/internal/site/views"
+	"github.com/NullifiedSec/potato/internal/views"
+	"github.com/a-h/templ"
+	"io/fs"
 )
 
 //go:embed generated/*-*.html generated/*-*.html.gz generated/intro.html generated/*.css generated/*.css.gz generated/*.html.br generated/*.css.br generated/content.json generated/documentation.json
@@ -63,7 +62,9 @@ func fragment(name string) templ.Component {
 	return templ.ComponentFunc(func(_ context.Context, w io.Writer) error { _, err := w.Write(data); return err })
 }
 
-func New(logger *slog.Logger) http.Handler { return newHandler(logger, time.Now) }
+func New(logger *slog.Logger, definition application.Definition) http.Handler {
+	return newHandler(logger, time.Now, definition)
+}
 
 type Service struct {
 	http.Handler
@@ -87,26 +88,28 @@ func (s *Service) StopAccepting() { s.ready.Store(false) }
 
 // NewService validates embedded artifacts before marking readiness.
 // The caller owns the metrics sampling lifecycle.
-func NewService(logger *slog.Logger) *Service { return newService(logger, time.Now) }
-func NewServiceWithOrigin(logger *slog.Logger, origin string) *Service {
-	return newServiceWithOrigin(logger, time.Now, origin)
+func NewService(logger *slog.Logger, definition application.Definition) *Service {
+	return newService(logger, time.Now, definition)
+}
+func NewServiceWithOrigin(logger *slog.Logger, origin string, definition application.Definition) *Service {
+	return newServiceWithOrigin(logger, time.Now, origin, definition)
 }
 
-func newHandler(logger *slog.Logger, now func() time.Time) http.Handler {
-	return newService(logger, now)
+func newHandler(logger *slog.Logger, now func() time.Time, definition application.Definition) http.Handler {
+	return newService(logger, now, definition)
 }
 
-func newService(logger *slog.Logger, now func() time.Time) *Service {
-	return newServiceWithOrigin(logger, now, "")
+func newService(logger *slog.Logger, now func() time.Time, definition application.Definition) *Service {
+	return newServiceWithOrigin(logger, now, "", definition)
 }
-func newServiceWithOrigin(logger *slog.Logger, now func() time.Time, origin string) *Service {
-	return newServiceWithBundle(logger, now, origin, compiledContent(), false, nil)
+func newServiceWithOrigin(logger *slog.Logger, now func() time.Time, origin string, definition application.Definition) *Service {
+	return newServiceWithBundle(logger, now, origin, compiledContent(), false, nil, definition)
 }
 
 // NewConfiguredService validates the independently supplied package before
 // opening the listener. An invalid package never silently falls back.
-func NewConfiguredService(logger *slog.Logger, cfg config.Config) (*Service, error) {
-	return NewConfiguredApplicationService(logger, cfg, app.Definition())
+func NewConfiguredService(logger *slog.Logger, cfg config.Config, definition application.Definition) (*Service, error) {
+	return NewConfiguredApplicationService(logger, cfg, definition)
 }
 func NewConfiguredApplicationService(logger *slog.Logger, cfg config.Config, definition application.Definition) (*Service, error) {
 	definition, err := definition.Freeze()
@@ -155,24 +158,28 @@ func NewConfiguredApplicationService(logger *slog.Logger, cfg config.Config, def
 	}
 	return newApplicationService(logger, time.Now, cfg.PublicOrigin, compiledContent(), cfg.APIEnabled, js, nil, admission.New(cfg.SurvivalMode, cfg.AdaptiveMode), definition), nil
 }
-func newServiceWithBundle(logger *slog.Logger, now func() time.Time, origin string, bundle *content.Bundle, enableAPI bool, scalarJS []byte) *Service {
-	return newServiceWithStorage(logger, now, origin, bundle, enableAPI, scalarJS, nil, false)
+func newServiceWithBundle(logger *slog.Logger, now func() time.Time, origin string, bundle *content.Bundle, enableAPI bool, scalarJS []byte, definition application.Definition) *Service {
+	return newServiceWithStorage(logger, now, origin, bundle, enableAPI, scalarJS, nil, false, definition)
 }
-func newServiceWithStorage(logger *slog.Logger, now func() time.Time, origin string, bundle *content.Bundle, enableAPI bool, scalarJS []byte, packed *content.Packed, survival bool) *Service {
-	return newServiceWithAdmission(logger, now, origin, bundle, enableAPI, scalarJS, packed, admission.New(survival, false))
+func newServiceWithStorage(logger *slog.Logger, now func() time.Time, origin string, bundle *content.Bundle, enableAPI bool, scalarJS []byte, packed *content.Packed, survival bool, definition application.Definition) *Service {
+	return newServiceWithAdmission(logger, now, origin, bundle, enableAPI, scalarJS, packed, admission.New(survival, false), definition)
 }
-func newServiceWithAdmission(logger *slog.Logger, now func() time.Time, origin string, bundle *content.Bundle, enableAPI bool, scalarJS []byte, packed *content.Packed, budget *admission.Controller, caches ...*hotcache.Cache) *Service {
-	definition, err := app.Definition().Freeze()
+func newServiceWithAdmission(logger *slog.Logger, now func() time.Time, origin string, bundle *content.Bundle, enableAPI bool, scalarJS []byte, packed *content.Packed, budget *admission.Controller, definition application.Definition, caches ...*hotcache.Cache) *Service {
+	frozen, err := definition.Freeze()
 	if err != nil {
 		panic(err)
 	}
-	return newApplicationService(logger, now, origin, bundle, enableAPI, scalarJS, packed, budget, definition, caches...)
+	return newApplicationService(logger, now, origin, bundle, enableAPI, scalarJS, packed, budget, frozen, caches...)
 }
 func newApplicationService(logger *slog.Logger, now func() time.Time, origin string, bundle *content.Bundle, enableAPI bool, scalarJS []byte, packed *content.Packed, budget *admission.Controller, definition application.Definition, caches ...*hotcache.Cache) *Service {
 	if err := config.ValidateOrigin(origin); err != nil {
 		panic(err)
 	}
-	service := &Service{Metrics: observability.New(time.Now()), Admission: budget, definition: definition, docs: compiledDocumentation()}
+	var docs *documentation.Artifact
+	if definition.Documentation {
+		docs = compiledDocumentation()
+	}
+	service := &Service{Metrics: observability.New(time.Now()), Admission: budget, definition: definition, docs: docs}
 	g := &generation{packed: packed, serial: 1}
 	if len(caches) > 0 {
 		g.cache = caches[0]
@@ -238,7 +245,9 @@ func (service *Service) buildGeneration(logger *slog.Logger, now func() time.Tim
 		}
 	})
 	registerContent(mux, logger, now, seo, bundle, packed, cache)
-	registerDocumentation(mux, logger, service.docs)
+	if service.definition.Documentation {
+		registerDocumentation(mux, logger, service.docs)
+	}
 	mux.Must(route("engine.readyz", "GET /readyz", routing.Probe, false), func(w http.ResponseWriter, r *http.Request) {
 		if !service.ready.Load() {
 			http.Error(w, "Not ready", http.StatusServiceUnavailable)
@@ -399,6 +408,11 @@ func checkApplicationArtifacts(d application.Definition) error {
 	}
 	for name := range d.Fragments {
 		if err := check(application.FragmentArtifact(name)); err != nil {
+			return err
+		}
+	}
+	if d.Documentation {
+		if err := check("documentation.json"); err != nil {
 			return err
 		}
 	}

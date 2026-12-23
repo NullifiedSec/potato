@@ -4,15 +4,15 @@ import (
 	"bytes"
 	"crypto/sha256"
 	"fmt"
-	"io"
-	"log/slog"
-	"net/http"
-	"net/http/httptest"
 	"github.com/NullifiedSec/potato/internal/admission"
 	"github.com/NullifiedSec/potato/internal/content"
 	"github.com/NullifiedSec/potato/internal/delivery"
 	"github.com/NullifiedSec/potato/internal/hotcache"
 	"github.com/NullifiedSec/potato/internal/privacy"
+	"io"
+	"log/slog"
+	"net/http"
+	"net/http/httptest"
 	"os"
 	"path/filepath"
 	"testing"
@@ -45,10 +45,10 @@ func TestPackedEquivalent(t *testing.T) {
 	now := time.Date(2026, 11, 26, 0, 0, 0, 0, time.UTC)
 	clock := func() time.Time { return now }
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
-	a := newServiceWithBundle(logger, clock, "https://example.test", b, true, nil)
+	a := newServiceWithBundle(logger, clock, "https://example.test", b, true, nil, testApp())
 	cache := hotcache.New(1 << 20)
 	cache.SetBudget(1 << 20)
-	h := newServiceWithAdmission(logger, clock, "https://example.test", packed.Bundle, true, nil, packed, admission.New(false, false), cache)
+	h := newServiceWithAdmission(logger, clock, "https://example.test", packed.Bundle, true, nil, packed, admission.New(false, false), testApp(), cache)
 	defer cache.Close()
 	compare := func(path, encoding, method string) {
 		t.Helper()

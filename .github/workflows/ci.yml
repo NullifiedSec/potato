@@ -40,7 +40,7 @@ jobs:
       - name: Verify deterministic generation on this toolchain
         run: |
           make generate
-          git diff --exit-code -- go.mod go.sum internal/site/views
+          git diff --exit-code -- go.mod go.sum internal/views
           mkdir -p .build
           find internal/site/generated -type f -print0 | sort -z | xargs -0 sha256sum > .build/ci-generated.sha256
           go run ./cmd/site generate --force

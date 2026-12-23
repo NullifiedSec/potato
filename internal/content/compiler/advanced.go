@@ -10,9 +10,9 @@ import (
 	"strings"
 	"unicode/utf8"
 
+	"github.com/NullifiedSec/potato/internal/views"
 	"github.com/a-h/templ"
 	"github.com/yuin/goldmark/util"
-	"github.com/NullifiedSec/potato/internal/site/views"
 )
 
 type heading struct {

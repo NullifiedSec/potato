@@ -2,9 +2,9 @@ package views
 
 import (
 	"context"
+	"github.com/NullifiedSec/potato/internal/delivery"
 	"github.com/a-h/templ"
 	"net/url"
-	"github.com/NullifiedSec/potato/internal/delivery"
 )
 
 type searchPreferences struct{ query, view string }

@@ -5,9 +5,9 @@ import (
 	"encoding/json"
 	"time"
 
-	"github.com/a-h/templ"
 	"github.com/NullifiedSec/potato/internal/content"
 	"github.com/NullifiedSec/potato/internal/privacy"
+	"github.com/a-h/templ"
 )
 
 type metadataKey struct{}

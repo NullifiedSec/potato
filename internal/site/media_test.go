@@ -12,14 +12,14 @@ import (
 	"testing"
 	"time"
 
-	"github.com/NullifiedSec/potato/internal/site/assets"
+	"github.com/NullifiedSec/potato/internal/assets"
 )
 
 func TestPublicationAwareMedia(t *testing.T) {
 	b := compiledContent()
 	start := time.Date(2099, 1, 1, 0, 0, 0, 0, time.UTC)
 	now := start.Add(-time.Nanosecond)
-	h := newHandler(slog.New(slog.NewTextHandler(io.Discard, nil)), func() time.Time { return now })
+	h := newHandler(slog.New(slog.NewTextHandler(io.Discard, nil)), func() time.Time { return now }, testApp())
 	req := func(method, path, encoding string, code int) *httptest.ResponseRecorder {
 		t.Helper()
 		r := httptest.NewRequest(method, path, nil)

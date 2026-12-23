@@ -10,12 +10,12 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/andybalholm/brotli"
 	"github.com/NullifiedSec/potato/internal/delivery"
+	"github.com/andybalholm/brotli"
 )
 
 func TestNativeDocumentation(t *testing.T) {
-	service := NewService(slog.New(slog.NewTextHandler(io.Discard, nil)))
+	service := NewService(slog.New(slog.NewTextHandler(io.Discard, nil)), testApp())
 	defer service.Close()
 	get := func(method, path, encoding string) *httptest.ResponseRecorder {
 		t.Helper()

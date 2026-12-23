@@ -69,7 +69,7 @@ func TestResponsivePackedDelivery(t *testing.T) {
 		t.Fatal(err)
 	}
 	now := time.Date(2029, 1, 1, 0, 0, 0, 0, time.UTC)
-	h := newServiceWithStorage(slog.New(slog.NewTextHandler(io.Discard, nil)), func() time.Time { return now }, "", p.Bundle, false, nil, p, false)
+	h := newServiceWithStorage(slog.New(slog.NewTextHandler(io.Discard, nil)), func() time.Time { return now }, "", p.Bundle, false, nil, p, false, testApp())
 	defer h.Close()
 	e := b.Entries[0]
 	if len(e.Media) < 2 {

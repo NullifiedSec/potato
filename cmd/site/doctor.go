@@ -3,13 +3,13 @@ package main
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/NullifiedSec/potato/internal/app"
+	"github.com/NullifiedSec/potato/internal/application"
 	"github.com/NullifiedSec/potato/internal/content/compiler"
 	"os"
 	"os/exec"
 )
 
-func doctor() error {
+func doctor(definition application.Definition) error {
 	type check struct {
 		Name   string `json:"name"`
 		OK     bool   `json:"ok"`
@@ -27,7 +27,7 @@ func doctor() error {
 	add("project root", err)
 	_, err = exec.LookPath("go")
 	add("Go executable", err)
-	_, err = app.Definition().Freeze()
+	_, err = definition.Freeze()
 	add("application declaration", err)
 	_, err = compiler.MathFingerprint()
 	add("math tools", err)
