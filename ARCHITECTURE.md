@@ -3,7 +3,7 @@
 Date: 2026-11-25
 Status: Architecture decisions accepted; implementation and qualification pending.
 Reference application: nullifiedsec.com
-Engine name: undecided.
+Engine name: Potato.
 
 ## 1. Purpose and scope
 
@@ -49,30 +49,37 @@ Exact dependency versions, drivers, extension packages, compiler implementations
 
 A modular monolith: initially one repository, one Go module, one production application process. Explicit packages and dependency direction, not independent network services. No internal HTTP calls between modules, unnecessary message brokers, or interface for every function. Use typed configuration, small cohesive packages and clear boundaries; extract reusable libraries only after actual use cases establish stable contracts.
 
-Illustrative layout (not a commitment to every directory):
+Current repository layout:
 
-    cmd/site/                 developer CLI
-    cmd/server/               application entrypoint
-    internal/engine/           composition and lifecycle
+    cmd/site/                  developer CLI, generation, packaging, and previews
+    cmd/server/                application entrypoint
+    cmd/pack-supervisor/       Linux packed-build recovery supervisor
+    internal/app/              default application composition root
+    internal/application/      application definition, pages, and lifecycle hooks
+    internal/site/             built-in site runtime, views, assets, and generated artifacts
+    internal/site/catalog/     compatibility aliases over the application definition
     internal/routing/          typed route registry
-    internal/rendering/        SSG, SSR, hybrid
     internal/delivery/         negotiation and representation selection
-    internal/content/          content and publication lifecycle
-    internal/localization/     translations and locale resolution
-    internal/cache/            cache policy and storage
-    internal/privacy/          privacy enforcement
-    internal/security/         centralized security
-    internal/search/           index and query
-    internal/assets/           asset processing and serving
-    internal/observability/    metrics and health
-    internal/build/            build orchestration
-    web/                       templ components, layouts, CSS/SCSS, JS
-    content/                   Markdown, JSON metadata, media
-    config/                    site and policy JSON
-    locales/                   translation catalogs
-    tests/                     integration and acceptance fixtures
+    internal/content/          content model, locales, packages, and search
+    internal/content/compiler/ build-only Markdown, media, and documentation compiler
+    internal/privacy/          privacy namespaces
+    internal/admission/        request/socket admission and adaptive limits
+    internal/hotcache/         optional packed-content hot cache
+    internal/api/              opt-in read-only REST API and OpenAPI
+    internal/config/           typed JSON server configuration
+    internal/observability/    metrics, health, and process sampling
+    internal/documentation/    native documentation model
+    internal/buildcompress/    build-time Gzip and Brotli helpers
+    internal/strictjson/       bounded JSON decoding
+    content/                   Markdown, JSON metadata, and media fixtures
+    documentation/             native framework documentation sources
     deploy/                    supported deployment examples
     docs/                      contracts and engineering documentation
+    potatotest/                POTATOTEST++ qualification toolkit
+    scripts/                   local development, release, and smoke helpers
+    tools/                     pinned math, asset, client, and API tooling
+
+The built-in reference site still lives under internal/site and internal/app. There is no importable public Go API yet; extracting one is the next scoped phase.
 
 The application layer registers pages, APIs, components, and content collections. The engine provides safe defaults and explicit overrides for rendering, localization, cache policy, privacy, security, metrics and metadata. Register extensions and lifecycle hooks through typed interfaces; avoid dynamic plugin infrastructure until justified. Site-specific design and business logic stay outside engine internals.
 
@@ -266,6 +273,6 @@ The developer declares a route, component, content collection, rendering mode an
 6. Develop POTATOTEST++ alongside each milestone; enforce representative regression budgets and verify the four deployment modes.
 7. Implement real portfolio design/content/features in separate application decisions, launch incrementally when safe, and expand engine capabilities from demonstrated requirements.
 
-Open implementation details: engine name, actual package/API signatures, exact dialect feature matrix and dependency versions, locale list, rendering/asset manifests, negotiation weights and confidence thresholds, cache size and edge keys, SQLite driver if used, publication schema/state precedence, CI and zero-downtime mechanism, public metric disclosure, and benchmark workload/hardware fixtures. These are implementation/qualification questions, not permission to discard accepted requirements.
+Open implementation details: actual package/API signatures, exact dialect feature matrix and dependency versions, locale list, rendering/asset manifests, negotiation weights and confidence thresholds, cache size and edge keys, SQLite driver if used, publication schema/state precedence, CI and zero-downtime mechanism, public metric disclosure, and benchmark workload/hardware fixtures. These are implementation/qualification questions, not permission to discard accepted requirements.
 
 No functionality, benchmark, security audit, or accessibility conformance has been implemented or verified by this plan. The architecture is the direction; evidence and tests determine readiness.

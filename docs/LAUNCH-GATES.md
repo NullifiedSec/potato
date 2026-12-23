@@ -1,8 +1,16 @@
 # Portfolio launch gates — local candidate
 
-Feature freeze: remaining engine extensions are not prerequisites to building
-the portfolio. Actual production ingress/activation is qualified only after
-the operator selects and approves the deployment.
+Feature freeze (2026-12-02): remaining engine extensions are not prerequisites
+to building the portfolio. Actual production ingress/activation is qualified
+only after the operator selects and approves the deployment.
+
+Feature-freeze revision (2026-12-23): the 2026-12-02 freeze remains the
+historical record. The next phase is scoped to decoupling the built-in
+reference site from the engine core, extracting a minimal importable public
+Go API so nullifiedsec.com can drop scripts/build.py source-composition, and
+proving that contract on nullifiedsec.com. Unrelated feature creep stays out
+of scope. Production deployment, public ingress, and remaining launch gates
+stay separately qualified.
 
 Candidate server SHA-256:
 a10c4772cbd49ed74d70570996a1b8b444e8bfdf151c5b27464ce955cc94e610.

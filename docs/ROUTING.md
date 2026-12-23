@@ -5,7 +5,7 @@ Milestone 23 establishes the internal registry shared by the server and its buil
 ## Registration and validation
 
 - internal/routing.Contract declares a stable ID, Go ServeMux pattern, route kind, cache policy, privacy scope, content dependency and optional OpenAPI operation ID.
-- internal/site/catalog.Page pairs SSG, SSR or hybrid rendering with the applicable typed callbacks. Catalog validation runs before generation and runtime construction; missing callbacks, unsafe artifact IDs, conflicting patterns and unknown hybrid fragments fail before serving.
+- internal/application.Page pairs SSG, SSR or hybrid rendering with the applicable typed callbacks. internal/site/catalog remains a compatibility alias over the application definition. Catalog validation runs before generation and runtime construction; missing callbacks, unsafe artifact IDs, conflicting patterns and unknown hybrid fragments fail before serving.
 - Site routes use GET patterns with implicit HEAD handling. API routes intentionally use path-only patterns so their existing dispatcher retains method errors and RFC 9457 responses. Explicit API and privacy-prefix namespaces are reserved for the engine.
 - Registry registration validates the declaration and delegates wildcard/conflict checks to Go ServeMux. Duplicate IDs, duplicate operation IDs, nil handlers and invalid policy combinations fail at construction. Register during initialization only; no mutation after dispatch begins.
 - Runtime dispatch uses the existing native router and existing admission/privacy/observability wrappers. There is no route-inventory lookup in the request path. Content generation swaps preserve the same route contracts, with each inventory owned by its generation.
