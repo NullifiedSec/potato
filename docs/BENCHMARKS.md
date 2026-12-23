@@ -10,6 +10,8 @@ From the repository root, with Go 1.26+:
 
 ```sh
 go test -run='^$' -bench=. -benchmem -count=3 ./...
+# shorter local pass, without repeating each benchmark:
+make bench
 go build -trimpath -o /tmp/potato-server ./cmd/server
 stat -c '%s' /tmp/potato-server
 ```
@@ -28,7 +30,7 @@ Each benchmark calls `b.ReportAllocs()` and `b.ResetTimer()` after setup. Result
 | CPU | Intel Xeon Processor, 4 cores / 4 threads, 1 socket |
 | GOMAXPROCS | 4 (default; `go env GOMAXPROCS` unset) |
 | Memory | 16387336 kB MemTotal |
-| Commit under test | benchmark sources on `cursor/reproducible-benchmarks-d5ab`, based on `bootstrap/framework` `2ec6565` |
+| Commit under test | benchmark sources on `cursor/reproducible-benchmarks-d5ab`, based on `bootstrap/framework` `75e8690` |
 
 These are **in-process** `httptest.ResponseRecorder` measurements. They exclude TCP, TLS, kernel sockets, reverse proxies, and disk. They are useful for regression comparison on similar hardware. They are not live origin throughput.
 
