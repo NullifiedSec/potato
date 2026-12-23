@@ -13,7 +13,7 @@ import (
 )
 
 func TestStatusAndReadiness(t *testing.T) {
-	service := NewService(slog.New(slog.NewTextHandler(io.Discard, nil)))
+	service := NewService(slog.New(slog.NewTextHandler(io.Discard, nil)), testApp())
 	get := func(path string) *httptest.ResponseRecorder {
 		w := httptest.NewRecorder()
 		service.ServeHTTP(w, httptest.NewRequest("GET", path, nil))

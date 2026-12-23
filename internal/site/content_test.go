@@ -15,7 +15,7 @@ import (
 func TestContentRoutes(t *testing.T) {
 	start := time.Date(2099, 1, 1, 0, 0, 0, 0, time.UTC)
 	now := start.Add(-time.Nanosecond)
-	h := newHandler(slog.New(slog.NewTextHandler(io.Discard, nil)), func() time.Time { return now })
+	h := newHandler(slog.New(slog.NewTextHandler(io.Discard, nil)), func() time.Time { return now }, testApp())
 	get := func(path string, code int) *httptest.ResponseRecorder {
 		t.Helper()
 		w := httptest.NewRecorder()

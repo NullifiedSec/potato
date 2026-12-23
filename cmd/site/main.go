@@ -9,17 +9,17 @@ import (
 	"os"
 	"path/filepath"
 
-	"github.com/a-h/templ"
 	"github.com/NullifiedSec/potato/internal/api"
 	"github.com/NullifiedSec/potato/internal/app"
 	"github.com/NullifiedSec/potato/internal/application"
+	"github.com/NullifiedSec/potato/internal/assets"
 	"github.com/NullifiedSec/potato/internal/buildcompress"
 	"github.com/NullifiedSec/potato/internal/content/compiler"
 	"github.com/NullifiedSec/potato/internal/delivery"
 	documentation "github.com/NullifiedSec/potato/internal/documentation"
 	"github.com/NullifiedSec/potato/internal/privacy"
-	"github.com/NullifiedSec/potato/internal/site/assets"
 	"github.com/NullifiedSec/potato/internal/site/catalog"
+	"github.com/a-h/templ"
 )
 
 const usage = "usage: site generate [--force] | site graph | site doctor | site openapi | site content [--root DIR] COMMAND (run from project root)"
@@ -32,9 +32,9 @@ func main() {
 	if len(os.Args) == 2 && (os.Args[1] == "graph" || os.Args[1] == "doctor") {
 		var err error
 		if os.Args[1] == "graph" {
-			err = generateGraph(false, true)
+			err = generateGraph(app.Definition(), false, true)
 		} else {
-			err = doctor()
+			err = doctor(app.Definition())
 		}
 		if err != nil {
 			fmt.Fprintln(os.Stderr, err)
@@ -62,15 +62,17 @@ func main() {
 		fmt.Fprintln(os.Stderr, usage)
 		os.Exit(2)
 	}
-	if err := generate(len(os.Args) == 3); err != nil {
+	if err := generate(app.Definition(), len(os.Args) == 3); err != nil {
 		fmt.Fprintln(os.Stderr, err)
 		os.Exit(1)
 	}
 }
 
-func generate(force bool) error { return generateGraph(force, false) }
-func generateGraph(force, plan bool) error {
-	d, err := app.Definition().Freeze()
+func generate(definition application.Definition, force bool) error {
+	return generateGraph(definition, force, false)
+}
+func generateGraph(definition application.Definition, force, plan bool) error {
+	d, err := definition.Freeze()
 	if err != nil {
 		return err
 	}

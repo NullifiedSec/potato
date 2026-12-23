@@ -10,11 +10,11 @@ import (
 	"sort"
 
 	"github.com/NullifiedSec/potato/internal/application"
+	"github.com/NullifiedSec/potato/internal/assets"
 	"github.com/NullifiedSec/potato/internal/content"
 	"github.com/NullifiedSec/potato/internal/content/compiler"
 	"github.com/NullifiedSec/potato/internal/delivery"
 	"github.com/NullifiedSec/potato/internal/privacy"
-	"github.com/NullifiedSec/potato/internal/site/assets"
 )
 
 type buildNode struct {

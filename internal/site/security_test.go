@@ -1,19 +1,19 @@
 package site
 
 import (
+	"github.com/NullifiedSec/potato/internal/assets"
 	"io"
 	"log/slog"
 	"net/http"
 	"net/http/httptest"
 	"net/url"
-	"github.com/NullifiedSec/potato/internal/site/assets"
 	"strings"
 	"testing"
 	"time"
 )
 
 func TestStrictPathAndCredentialEdges(t *testing.T) {
-	h := newServiceWithBundle(slog.New(slog.NewTextHandler(io.Discard, nil)), time.Now, "", compiledContent(), true, nil)
+	h := newServiceWithBundle(slog.New(slog.NewTextHandler(io.Discard, nil)), time.Now, "", compiledContent(), true, nil, testApp())
 	for _, path := range []string{"/strict/%25", "/strict/%00", "/strict/a%5Cb", "/strict/%E2%98%83", "/strict/%2e%2e/", "/strict//api/v1/locales"} {
 		r := httptest.NewRequest("GET", path, nil)
 		w := httptest.NewRecorder()
@@ -44,7 +44,7 @@ func FuzzRequestPolicy(f *testing.F) {
 	for _, s := range []string{"/", "/strict/", "/strict/en", "/private/en/blog/draft-fixture", "/strict/api/v1/en/articles?limit=1", "/strict/%25", "/strict/%2f", "/strict/../", "/strict//", "/strict/en/search?q=%00", "/strict/api/v1/en/search?q=%FF", "/strict/en/blog/scheduled-fixture"} {
 		f.Add(s)
 	}
-	h := newServiceWithBundle(slog.New(slog.NewTextHandler(io.Discard, nil)), func() time.Time { return time.Date(2026, 11, 25, 0, 0, 0, 0, time.UTC) }, "", compiledContent(), true, nil)
+	h := newServiceWithBundle(slog.New(slog.NewTextHandler(io.Discard, nil)), func() time.Time { return time.Date(2026, 11, 25, 0, 0, 0, 0, time.UTC) }, "", compiledContent(), true, nil, testApp())
 	f.Fuzz(func(t *testing.T, target string) {
 		if len(target) > 5000 || !strings.HasPrefix(target, "/") {
 			return

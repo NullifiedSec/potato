@@ -10,9 +10,9 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/NullifiedSec/potato/internal/assets"
 	"github.com/NullifiedSec/potato/internal/delivery"
 	"github.com/NullifiedSec/potato/internal/privacy"
-	"github.com/NullifiedSec/potato/internal/site/assets"
 	"github.com/NullifiedSec/potato/internal/site/catalog"
 )
 
@@ -53,7 +53,7 @@ func TestPrivacyNavigation(t *testing.T) {
 }
 
 func TestPrivacyArtifacts(t *testing.T) {
-	for _, page := range catalog.Pages() {
+	for _, page := range testApp().Pages {
 		if page.Mode != catalog.SSG {
 			continue
 		}

@@ -86,7 +86,7 @@ func TestLiveReloadSnapshot(t *testing.T) {
 	base := t.TempDir()
 	a, b := reloadFixture(t, base, "alpha"), reloadFixture(t, base, "bravo")
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
-	s, err := NewConfiguredService(logger, a)
+	s, err := NewConfiguredService(logger, a, testApp())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -264,7 +264,7 @@ func TestLiveReloadSnapshot(t *testing.T) {
 }
 
 func TestLiveReloadDisabled(t *testing.T) {
-	s := NewService(slog.New(slog.NewTextHandler(io.Discard, nil)))
+	s := NewService(slog.New(slog.NewTextHandler(io.Discard, nil)), testApp())
 	defer s.Close()
 	if err := s.Reload(context.Background(), config.Config{}); err == nil {
 		t.Fatal("default service accepted reload")

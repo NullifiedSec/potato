@@ -13,13 +13,13 @@ import (
 	"testing"
 	"time"
 
+	"github.com/NullifiedSec/potato/internal/assets"
 	"github.com/NullifiedSec/potato/internal/delivery"
-	"github.com/NullifiedSec/potato/internal/site/assets"
 	"github.com/NullifiedSec/potato/internal/site/catalog"
 )
 
 func testHandler() http.Handler {
-	return newHandler(slog.New(slog.NewTextHandler(io.Discard, nil)), func() time.Time { return time.Date(2026, 11, 25, 0, 0, 0, 0, time.UTC) })
+	return newHandler(slog.New(slog.NewTextHandler(io.Discard, nil)), func() time.Time { return time.Date(2026, 11, 25, 0, 0, 0, 0, time.UTC) }, testApp())
 }
 
 func TestRepresentations(t *testing.T) {
@@ -55,7 +55,7 @@ func TestRepresentations(t *testing.T) {
 }
 
 func TestGeneratedArtifactsCurrent(t *testing.T) {
-	for _, page := range catalog.Pages() {
+	for _, page := range testApp().Pages {
 		if page.Mode != catalog.SSG {
 			continue
 		}
@@ -73,7 +73,7 @@ func TestGeneratedArtifactsCurrent(t *testing.T) {
 			}
 		}
 	}
-	for name, c := range catalog.Fragments() {
+	for name, c := range testApp().Fragments {
 		var b bytes.Buffer
 		if err := c.Render(context.Background(), &b); err != nil {
 			t.Fatal(err)

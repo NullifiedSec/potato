@@ -14,6 +14,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/NullifiedSec/potato/internal/app"
 	"github.com/NullifiedSec/potato/internal/site"
 )
 
@@ -32,7 +33,7 @@ func TestDiagnosticHistory(t *testing.T) {
 	}
 }
 func TestDiagnosticsSocket(t *testing.T) {
-	s := site.NewService(slog.New(slog.NewTextHandler(io.Discard, nil)))
+	s := site.NewService(slog.New(slog.NewTextHandler(io.Discard, nil)), app.Definition())
 	defer s.Close()
 	dir := filepath.Join(t.TempDir(), "diag")
 	stop, err := startDiagnostics(context.Background(), dir, s)

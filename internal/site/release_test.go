@@ -6,12 +6,12 @@ import (
 	"io"
 	"testing"
 
-	"github.com/andybalholm/brotli"
+	"github.com/NullifiedSec/potato/internal/assets"
 	"github.com/NullifiedSec/potato/internal/content"
 	"github.com/NullifiedSec/potato/internal/delivery"
 	"github.com/NullifiedSec/potato/internal/privacy"
-	"github.com/NullifiedSec/potato/internal/site/assets"
 	"github.com/NullifiedSec/potato/internal/site/catalog"
+	"github.com/andybalholm/brotli"
 )
 
 func TestCompiledReleaseRepresentations(t *testing.T) {
@@ -52,7 +52,7 @@ func TestCompiledReleaseRepresentations(t *testing.T) {
 			verify(t, v.identity, v.gzip, v.br)
 		})
 	}
-	for _, p := range catalog.Pages() {
+	for _, p := range testApp().Pages {
 		if p.Mode != catalog.SSG {
 			continue
 		}

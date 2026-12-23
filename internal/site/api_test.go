@@ -17,7 +17,7 @@ import (
 func TestAPI(t *testing.T) {
 	start := time.Date(2099, 1, 1, 0, 0, 0, 0, time.UTC)
 	now := start.Add(-time.Second)
-	h := newServiceWithBundle(slog.New(slog.NewTextHandler(io.Discard, nil)), func() time.Time { return now }, "", compiledContent(), true, []byte("/* test fixture */"))
+	h := newServiceWithBundle(slog.New(slog.NewTextHandler(io.Discard, nil)), func() time.Time { return now }, "", compiledContent(), true, []byte("/* test fixture */"), testApp())
 	get := func(method, path string, status int) *httptest.ResponseRecorder {
 		t.Helper()
 		r := httptest.NewRequest(method, path, nil)
@@ -110,7 +110,7 @@ func TestAPIVisibilityAndDefault(t *testing.T) {
 		{ID: "noindex", Locale: "en", Status: content.Published, Title: "Noindex"},
 		{ID: "draft", Locale: "en", Status: content.Draft, Indexable: true, Title: "Draft"},
 	}}
-	h := newServiceWithBundle(slog.New(slog.NewTextHandler(io.Discard, nil)), time.Now, "", b, true, nil)
+	h := newServiceWithBundle(slog.New(slog.NewTextHandler(io.Discard, nil)), time.Now, "", b, true, nil, testApp())
 	w := httptest.NewRecorder()
 	h.ServeHTTP(w, httptest.NewRequest("GET", "/api/v1/en/articles", nil))
 	var p api.Page

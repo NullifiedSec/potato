@@ -1,10 +1,15 @@
 package catalog
 
-import "testing"
+import (
+	"testing"
+
+	"github.com/NullifiedSec/potato/internal/app"
+)
 
 func TestValidateCatalog(t *testing.T) {
-	pages := Pages()
-	fragments := Fragments()
+	definition := app.Definition()
+	pages := definition.Pages
+	fragments := definition.Fragments
 	if err := Validate(pages, fragments); err != nil {
 		t.Fatal(err)
 	}
@@ -17,7 +22,7 @@ func TestValidateCatalog(t *testing.T) {
 		func(p []Page) { p[0].Pattern = p[1].Pattern },
 		func(p []Page) { p[0].Mode = "unknown" },
 	} {
-		p := Pages()
+		p := append([]Page(nil), app.Definition().Pages...)
 		modify(p)
 		if err := Validate(p, fragments); err == nil {
 			t.Fatal("invalid page accepted", p)

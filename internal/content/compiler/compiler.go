@@ -15,6 +15,12 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/NullifiedSec/potato/internal/buildcompress"
+	"github.com/NullifiedSec/potato/internal/content"
+	"github.com/NullifiedSec/potato/internal/delivery"
+	"github.com/NullifiedSec/potato/internal/privacy"
+	"github.com/NullifiedSec/potato/internal/strictjson"
+	"github.com/NullifiedSec/potato/internal/views"
 	"github.com/a-h/templ"
 	"github.com/yuin/goldmark"
 	"github.com/yuin/goldmark/ast"
@@ -24,12 +30,6 @@ import (
 	"github.com/yuin/goldmark/text"
 	"github.com/yuin/goldmark/util"
 	"net/url"
-	"github.com/NullifiedSec/potato/internal/buildcompress"
-	"github.com/NullifiedSec/potato/internal/content"
-	"github.com/NullifiedSec/potato/internal/delivery"
-	"github.com/NullifiedSec/potato/internal/privacy"
-	"github.com/NullifiedSec/potato/internal/site/views"
-	"github.com/NullifiedSec/potato/internal/strictjson"
 )
 
 const maxSourceBytes = 1 << 20

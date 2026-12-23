@@ -4,11 +4,11 @@ import (
 	"crypto/sha256"
 	"encoding/json"
 	"fmt"
+	"github.com/NullifiedSec/potato/internal/config"
+	"github.com/NullifiedSec/potato/internal/content"
 	"io"
 	"log/slog"
 	"net/http/httptest"
-	"github.com/NullifiedSec/potato/internal/config"
-	"github.com/NullifiedSec/potato/internal/content"
 	"os"
 	"path/filepath"
 	"testing"
@@ -35,7 +35,7 @@ func TestIndependentPackage(t *testing.T) {
 	sha := write(p)
 	cfg := config.Config{ContentPackage: path, ContentSHA256: sha}
 	logger := slog.New(slog.NewTextHandler(io.Discard, nil))
-	h, err := NewConfiguredService(logger, cfg)
+	h, err := NewConfiguredService(logger, cfg, testApp())
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -49,12 +49,12 @@ func TestIndependentPackage(t *testing.T) {
 	}
 	// Failed package loading never silently falls back to embedded content.
 	cfg.ContentSHA256 = fmt.Sprintf("%064x", 0)
-	if _, err = NewConfiguredService(logger, cfg); err == nil {
+	if _, err = NewConfiguredService(logger, cfg, testApp()); err == nil {
 		t.Fatal("accepted mismatched checksum")
 	}
 	p.Contract = "bad"
 	cfg.ContentSHA256 = write(p)
-	if _, err = NewConfiguredService(logger, cfg); err == nil {
+	if _, err = NewConfiguredService(logger, cfg, testApp()); err == nil {
 		t.Fatal("accepted mismatched contract")
 	}
 	if get(h, "/readyz") != 200 || get(h, "/en/blog/engine-fixture") != 404 {
@@ -63,22 +63,22 @@ func TestIndependentPackage(t *testing.T) {
 	p = content.NewPackage(*compiledContent())
 	p.Styles["base.css"] = "/wrong"
 	cfg.ContentSHA256 = write(p)
-	if _, err = NewConfiguredService(logger, cfg); err == nil {
+	if _, err = NewConfiguredService(logger, cfg, testApp()); err == nil {
 		t.Fatal("accepted mismatched CSS")
 	}
 	p = content.NewPackage(*compiledContent())
 	p.Bundle.Entries[0].Status = content.Draft
 	cfg.ContentSHA256 = write(p)
-	if _, err = NewConfiguredService(logger, cfg); err == nil {
+	if _, err = NewConfiguredService(logger, cfg, testApp()); err == nil {
 		t.Fatal("accepted draft package")
 	}
 	p = content.NewPackage(*compiledContent())
 	p.Bundle.Index = map[string]map[string][]int{"en": {"bad": {999999}}}
 	cfg.ContentSHA256 = write(p)
-	if _, err = NewConfiguredService(logger, cfg); err == nil {
+	if _, err = NewConfiguredService(logger, cfg, testApp()); err == nil {
 		t.Fatal("accepted invalid index")
 	}
-	fallback, err := NewConfiguredService(logger, config.Config{})
+	fallback, err := NewConfiguredService(logger, config.Config{}, testApp())
 	if err != nil || get(fallback, "/en/blog/engine-fixture") != 200 {
 		t.Fatal("explicit embedded rollback failed")
 	}

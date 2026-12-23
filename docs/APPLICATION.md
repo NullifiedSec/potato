@@ -1,10 +1,17 @@
 # Application composition and lifecycle
 
-The application-owned composition root is internal/app/default.go. Both the
-static generator and server consume its application.Definition. Existing
-catalog helpers are compatibility aliases; no duplicate route declarations
-are required. This is a compile-time, trusted, internal Go interface, not a
+The application-owned composition root is internal/app/default.go. The
+default `cmd/server` and `cmd/site` binaries inject that definition. Engine
+runtime, generation and catalog helpers accept an injected
+application.Definition and do not import the reference app. Catalog helpers
+remain type and artifact aliases; no duplicate route declarations are
+required. This is a compile-time, trusted, internal Go interface, not a
 published SDK or sandbox for untrusted plugins.
+
+The shared document shell does not include `/demo/ssr`, `/demo/hybrid` or
+`/docs` navigation. The reference pages add those links themselves. Native
+documentation routes register only when Definition.Documentation is true.
+Consumer definitions that leave the flag false do not inherit `/docs`.
 
 ## Declare pages
 

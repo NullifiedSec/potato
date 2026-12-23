@@ -7,10 +7,10 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/NullifiedSec/potato/internal/strictjson"
+	"github.com/NullifiedSec/potato/internal/views"
 	"github.com/a-h/templ"
 	"github.com/yuin/goldmark/util"
-	"github.com/NullifiedSec/potato/internal/site/views"
-	"github.com/NullifiedSec/potato/internal/strictjson"
 )
 
 // Trusted compile-time components share one decode/validate/index/render

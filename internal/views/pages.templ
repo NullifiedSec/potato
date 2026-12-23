@@ -3,7 +3,7 @@ package views
 import (
  "github.com/NullifiedSec/potato/internal/delivery"
  "github.com/NullifiedSec/potato/internal/content"
- "github.com/NullifiedSec/potato/internal/site/assets"
+ "github.com/NullifiedSec/potato/internal/assets"
  "github.com/NullifiedSec/potato/internal/privacy"
 )
 
@@ -41,8 +41,6 @@ templ Document(title string, profile delivery.Profile, locale string) {
 			<header>
  <nav aria-label={ content.LabelsFor(locale).Main }>
   <a href={ templ.URL(privacy.Link(ctx, "/"+locale+"/")) }>{ content.LabelsFor(locale).Home }</a>
-  <a href={ templ.URL(privacy.Link(ctx, "/demo/ssr")) } lang="en">SSR</a>
-  <a href={ templ.URL(privacy.Link(ctx, "/demo/hybrid")) } lang="en">Hybrid</a>
   <a href={ templ.URL(privacy.Link(ctx, "/"+locale+"/blog")) }>{ content.LabelsFor(locale).Blog }</a>
   <a href={ templ.URL(privacy.Link(ctx, "/status")) }>{ content.LabelsFor(locale).Status }</a>
  </nav>
@@ -79,8 +77,16 @@ templ Intro() {
 	</section>
 }
 
+templ ReferenceNav() {
+	<nav aria-label="Reference demos">
+		<a href={ templ.URL(privacy.Link(ctx, "/demo/ssr")) } lang="en">SSR</a>
+		<a href={ templ.URL(privacy.Link(ctx, "/demo/hybrid")) } lang="en">Hybrid</a>
+	</nav>
+}
+
 templ Home(profile delivery.Profile) {
 	@Layout("Engine foundation — SSG", profile) {
+		@ReferenceNav()
 		@Intro()
 		<p>This document was rendered during the build.</p>
         <p><a href={ templ.URL(privacy.Link(ctx,"/docs")) }>Potato documentation</a></p>
@@ -89,6 +95,7 @@ templ Home(profile delivery.Profile) {
 
 templ ServerPage(profile delivery.Profile, timestamp string) {
 	@Layout("Engine foundation — SSR", profile) {
+		@ReferenceNav()
 		@Intro()
 		<p>Rendered on request: { timestamp }</p>
 	}
@@ -96,6 +103,7 @@ templ ServerPage(profile delivery.Profile, timestamp string) {
 
 templ HybridPage(profile delivery.Profile, staticIntro templ.Component, timestamp string) {
 	@Layout("Engine foundation — Hybrid", profile) {
+		@ReferenceNav()
 		@staticIntro
 		<p>Dynamic section rendered on request: { timestamp }</p>
 	}

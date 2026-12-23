@@ -33,9 +33,11 @@ No changes to the blog package format, stylesheets or publication policy.
 ## Delivery
 
 GET/HEAD /docs, /docs/search and the literal allowlisted /docs/ID routes
-are available in all three privacy namespaces. Literal page registrations
-avoid conflicts with the existing locale wildcard routes. /docs is a
-reserved application namespace. The engine reuses its existing request
+are available in all three privacy namespaces when the injected application
+definition sets Documentation. Literal page registrations avoid conflicts
+with the existing locale wildcard routes. /docs is a reserved application
+namespace. The default reference definition opts in; other definitions do
+not inherit these routes. The engine reuses its existing request
 policy, compression negotiation and templ document shell. Each guide has
 a current-page indication, ordered navigation, previous/next links and
 explicit privacy switches. Search uses the existing normalized AND index

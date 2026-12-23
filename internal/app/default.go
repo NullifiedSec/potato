@@ -4,11 +4,11 @@
 package app
 
 import (
-	"github.com/a-h/templ"
-	"net/http"
 	"github.com/NullifiedSec/potato/internal/application"
 	"github.com/NullifiedSec/potato/internal/delivery"
-	"github.com/NullifiedSec/potato/internal/site/views"
+	"github.com/NullifiedSec/potato/internal/views"
+	"github.com/a-h/templ"
+	"net/http"
 	"time"
 )
 
@@ -21,5 +21,5 @@ func Definition() application.Definition {
 		{Pattern: "GET /demo/hybrid", ID: "hybrid", Mode: application.Hybrid, Fragment: "intro", Dynamic: func(_ *http.Request, p delivery.Profile, t time.Time, f templ.Component) templ.Component {
 			return views.HybridPage(p, f, t.UTC().Format(time.RFC3339))
 		}},
-	}, Fragments: map[string]templ.Component{"intro": views.Intro()}}
+	}, Fragments: map[string]templ.Component{"intro": views.Intro()}, Documentation: true}
 }
