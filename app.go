@@ -34,15 +34,18 @@ type Hook struct {
 }
 
 // Page is a GET/HEAD templ route. Pattern may be a literal path or a Go
-// ServeMux wildcard such as /hello/{name}.
+// ServeMux wildcard such as /hello/{name}. Middleware wraps this page only
+// and runs after app-level Use middleware.
 type Page struct {
-	ID      string
-	Pattern string
-	Render  func(*http.Request, delivery.Profile) templ.Component
+	ID         string
+	Pattern    string
+	Render     func(*http.Request, delivery.Profile) templ.Component
+	Middleware []Middleware
 }
 
 // Route is an explicit HTTP contract. Mutating methods require MaxBodyBytes
-// or inherit Config.MaxBodyBytes. GET routes remain bodyless.
+// or inherit Config.MaxBodyBytes. GET routes remain bodyless. Middleware
+// wraps this route only and runs after app-level Use middleware.
 type Route struct {
 	ID           string
 	Method       string
@@ -50,20 +53,22 @@ type Route struct {
 	Handler      http.HandlerFunc
 	MaxBodyBytes int64
 	StandardOnly bool
+	Middleware   []Middleware
 }
 
 // App is the public composition root. Register pages, routes and hooks
 // before Handler or Server freezes the declaration.
 type App struct {
-	mu      sync.Mutex
-	cfg     Config
-	logger  *slog.Logger
-	pages   []Page
-	routes  []Route
-	hooks   []Hook
-	frozen  bool
-	handler http.Handler
-	ready   bool
+	mu         sync.Mutex
+	cfg        Config
+	logger     *slog.Logger
+	pages      []Page
+	routes     []Route
+	hooks      []Hook
+	middleware []Middleware
+	frozen     bool
+	handler    http.Handler
+	ready      bool
 }
 
 // New validates cfg and returns an empty application.
@@ -112,6 +117,11 @@ func (a *App) Page(page Page) error {
 	if err := reservedPath(pattern); err != nil {
 		return fmt.Errorf("page %s: %w", page.ID, err)
 	}
+	mw, err := copyMiddleware(page.Middleware)
+	if err != nil {
+		return fmt.Errorf("page %s: %w", page.ID, err)
+	}
+	page.Middleware = mw
 	a.pages = append(a.pages, page)
 	return nil
 }
@@ -147,6 +157,11 @@ func (a *App) Handle(route Route) error {
 		return fmt.Errorf("GET route %s cannot accept a request body", route.ID)
 	}
 	route.Pattern = pattern
+	mw, err := copyMiddleware(route.Middleware)
+	if err != nil {
+		return fmt.Errorf("route %s: %w", route.ID, err)
+	}
+	route.Middleware = mw
 	a.routes = append(a.routes, route)
 	return nil
 }
@@ -217,10 +232,11 @@ func (a *App) buildLocked() (http.Handler, error) {
 	for _, page := range a.pages {
 		page := page
 		c := routing.Contract{ID: "page." + page.ID, Pattern: page.Pattern, Kind: routing.SSR, Cache: routing.NoStore, Scope: routing.AllPrivacy}
-		if err := register(c, func(w http.ResponseWriter, r *http.Request) {
+		h := wrapHandler(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			profile := negotiate(w, r)
 			renderPage(a.logger, w, r, page.Render(r, profile))
-		}); err != nil {
+		}), page.Middleware)
+		if err := register(c, h.ServeHTTP); err != nil {
 			return nil, err
 		}
 	}
@@ -235,11 +251,12 @@ func (a *App) buildLocked() (http.Handler, error) {
 			scope = routing.StandardOnly
 		}
 		c := routing.Contract{ID: "route." + route.ID, Pattern: route.Pattern, Kind: kind, Cache: routing.NoStore, Scope: scope, MaxBodyBytes: route.MaxBodyBytes}
-		if err := register(c, route.Handler); err != nil {
+		h := wrapHandler(route.Handler, route.Middleware)
+		if err := register(c, h.ServeHTTP); err != nil {
 			return nil, err
 		}
 	}
-	return recoverPanics(withPolicy(mux, contracts, a.cfg)), nil
+	return recoverPanics(withPolicy(mux, wrapHandler(mux, a.middleware), contracts, a.cfg)), nil
 }
 
 func (a *App) lifecycleHooks() []application.Hook {
