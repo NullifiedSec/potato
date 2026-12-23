@@ -1,0 +1,72 @@
+package main
+
+import "github.com/NullifiedSec/potato/content"
+
+templ Layout(title, cssURL string) {
+	<!DOCTYPE html>
+	<html lang="en">
+		<head>
+			<meta charset="utf-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1"/>
+			<title>{ title }</title>
+			<link rel="stylesheet" href={ templ.URL(cssURL) }/>
+		</head>
+		<body>
+			<header class="site-header">
+				<p><a href="/">Potato blog</a></p>
+				<p>Server-rendered Markdown, fingerprinted CSS, one Go binary.</p>
+			</header>
+			<main>
+				{ children... }
+			</main>
+			<footer class="site-footer">
+				<p>Built with Potato. No Node toolchain. <a href="/api/posts">JSON</a></p>
+			</footer>
+		</body>
+	</html>
+}
+
+templ Index(posts []content.Document, cssURL string) {
+	@Layout("Potato blog", cssURL) {
+		<h1>Notes</h1>
+		<p class="summary">Short technical posts compiled from embedded Markdown.</p>
+		<ul class="post-list">
+			for _, post := range posts {
+				<li>
+					<p class="meta">{ post.Date.Format("2006-01-02") }</p>
+					<h2><a href={ templ.URL("/posts/" + post.Slug) }>{ post.Title }</a></h2>
+					if post.Summary != "" {
+						<p class="summary">{ post.Summary }</p>
+					}
+					if len(post.Tags) > 0 {
+						<ul class="tags">
+							for _, tag := range post.Tags {
+								<li>{ tag }</li>
+							}
+						</ul>
+					}
+				</li>
+			}
+		</ul>
+	}
+}
+
+templ Post(doc content.Document, cssURL string) {
+	@Layout(doc.Title+" · Potato blog", cssURL) {
+		<article>
+			<p class="meta"><a href="/">Notes</a> · { doc.Date.Format("2006-01-02") }</p>
+			<h1>{ doc.Title }</h1>
+			if doc.Summary != "" {
+				<p class="summary">{ doc.Summary }</p>
+			}
+			if len(doc.Tags) > 0 {
+				<ul class="tags">
+					for _, tag := range doc.Tags {
+						<li>{ tag }</li>
+					}
+				</ul>
+			}
+			@templ.Raw(string(doc.HTML))
+		</article>
+	}
+}

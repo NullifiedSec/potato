@@ -28,7 +28,7 @@ make math-tools   # once, for build-time math
 make check        # templ generate, site generate, race tests, vet
 ```
 
-`examples/hello` is the public API fixture. After editing `.templ` files:
+`examples/hello` and `examples/blog` are the public API fixtures. After editing `.templ` files:
 
 ```sh
 go run github.com/a-h/templ/cmd/templ@v0.3.1118 generate

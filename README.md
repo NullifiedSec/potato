@@ -16,12 +16,14 @@ go get github.com/NullifiedSec/potato@v0.1.0
 
 Pin `v0.1.0` or a commit. `templ` (`github.com/a-h/templ`) is the runtime component library used by `potato.Page`.
 
-Runnable fixture in this repository:
+Runnable fixtures in this repository:
 
 ```sh
 git clone https://github.com/NullifiedSec/potato.git
 cd potato
 go run ./examples/hello
+go run ./examples/blog
+go run ./examples/blog --export-dir ./dist
 ```
 
 Then, in another terminal:
@@ -90,7 +92,7 @@ func main() {
 }
 ```
 
-`examples/hello` uses a `templ` component from `page.templ` and a JSON `POST /echo/{name}` handler. After editing `.templ` files, generate Go with the pinned templ version from this module (`v0.3.1118`):
+`examples/hello` uses a `templ` component from `page.templ` and a JSON `POST /echo/{name}` handler. `examples/blog` is a complete server-rendered blog: embedded Markdown, fingerprinted CSS, templ pages, `/api/posts`, and `--export-dir` static packing. After editing `.templ` files, generate Go with the pinned templ version from this module (`v0.3.1118`):
 
 ```sh
 go run github.com/a-h/templ/cmd/templ@v0.3.1118 generate
@@ -209,6 +211,7 @@ Public framework:
 - [Public Go API](docs/PUBLIC-API.md)
 - [Reproducible benchmarks](docs/BENCHMARKS.md)
 - [`examples/hello`](examples/hello)
+- [`examples/blog`](examples/blog)
 - [Contributing](CONTRIBUTING.md)
 - [Security reports](SECURITY.md)
 
