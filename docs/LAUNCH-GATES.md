@@ -24,17 +24,73 @@ passed: 1,200 paced and 24,918 stress responses, no errors, paced p95
 0.77 ms and cgroup peak 17.04 MiB. The 0.25 CPU/64 MiB trial passed
 1,200 paced requests (p95 0.75 ms), but its stress phase recorded
 27,001 successes and 81 connection resets. No OOM or memory.max events.
-This remains a failed absolute-profile endurance result. Do not claim
-qualification or attribute resets definitively to container networking.
+This remains a failed absolute-profile endurance result on that original
+published-port container path.
 
 Two 10 s direct-loopback trials with the same binary, load manifest and
 8-worker new-connection stress at 0.25 CPU/64 MiB, client outside the
 scope: 100 ms CPU period 17,341 successes, p99 60.22 ms, 101 throttled
 periods; 20 ms period 17,815 successes, p99 29.52 ms, 500 throttled
 periods. No errors in either; exact quota verified. The initial scope
-PID-capture fixture failed, retained. This indicates scheduling can
-matter; neither a controlled repeated benchmark nor proof of the cause
-of the container resets. No production quota defaults changed.
+PID-capture fixture failed, retained. No production quota defaults changed.
+
+A later controlled reproduction on this tree used a newly built static
+binary (SHA-256 e2416368cf0e322b721295a0c6b585ddd89385c729e960643a95a94d1ae35a78),
+the same `potatotest/site.json` workload, rootless Podman 4.9.3 with
+slirp4netns, and verified cgroup v2 quotas. The original candidate
+binary, Podman 6.2.0 and any pasta helper from the first launch-gate
+machine were not re-run here.
+
+Official runner, 8 s absolute published-port trial: pass, 10,557 stress
+successes, zero errors. Official runner, 30 s paced + 30 s stress
+published-port trials: both profiles failed with
+`[Errno 104] Connection reset by peer`. Server 1 CPU/128 MiB recorded
+27,011 stress successes and 530 resets; absolute 0.25 CPU/64 MiB
+recorded 27,010 successes and 280 resets. Paced phases stayed at 1,200
+successes and zero errors. No OOM or memory.max events. Stress
+throughput collapsed to about 893 req/s on both CPU quotas.
+
+A/B with the same binary and 0.25 CPU/64 MiB limits, client outside the
+server cgroup:
+
+| Path | Workload | Stress successes | Errors |
+| --- | --- | ---: | ---: |
+| Direct process, loopback | 30 s paced + 30 s stress | 38,452 | 0 |
+| Rootless container, `--network=host` | 30 s paced + 30 s stress | 41,872 | 0 |
+| Rootless container, `-p 127.0.0.1::8080` | 30 s paced + 30 s stress | 27,050 | 273 resets |
+| Same published port, 25 s stress only | unpaced 8 workers | 28,231 | 72 resets |
+
+Host `somaxconn` was 4096, `tcp_abort_on_overflow` 0,
+`ip_local_port_range` 32768–60999 (28,232 ports) and
+`tcp_tw_reuse=2` (loopback only). Admission returns `503 Retry-After: 1`
+only after an HTTP request is accepted; these failures never reached
+HTTP. `boundedListener` holds at 128 accepted sockets. Eight stress
+workers cannot fill that cap. A synthetic 200-connect burst against the
+same server completed with zero connect errors.
+
+During the published-port 25 s stress, the container network namespace
+TIME_WAIT count rose on non-loopback sockets `10.0.2.100->10.0.2.100`
+until it equalled 28,232. Resets began in that same sample, and
+established sockets in that namespace dropped to zero. Host loopback
+TIME_WAIT stayed below the port count because reuse applies there.
+Rootless port publication sends client traffic through `rootlessport`
+and slirp4netns onto that non-loopback hop, where TIME_WAIT sockets
+occupy ephemeral ports until they expire. When the 28,232-port range is
+exhausted, the proxy resets the client connection. Direct loopback and
+`--network=host` keep the hop on 127.0.0.1, so reuse continues and 30 s
+stress completed tens of thousands of connections above the port count.
+
+A diagnostic only: after setting `net.ipv4.tcp_tw_reuse=1` inside the
+container network namespace, the same published-port 25 s stress
+completed 31,214 successes and zero errors. That sysctl is not a
+production recommendation.
+
+The resets are therefore a rootless published-port TIME_WAIT /
+ephemeral-port limit under new-connection-per-request load, not a
+server accept, admission, timeout or OOM defect. Do not treat a 30 s
+published-port closed-loop stress run as origin qualification. Direct
+or host-network 30 s trials on this binary passed; they still do not
+certify production ingress.
 
 Compiler profile of heavy-0000 with three translations attributed
 91.44% of sampled allocation volume to Brotli encodeData. Cumulative
@@ -99,7 +155,7 @@ Rootless container release built locally; no image pushed.
 
 Proceed with actual portfolio implementation now. Deployment-dependent
 gates (public ingress, real HTTPS and HSTS, durable offsite backup,
-production release qualification), incomplete absolute-profile stress
-and full accessibility review are explicitly open. Repeat with actual
-portfolio pages and target workload before public launch. No need to
-block the personal-site UI/content work on broader engine features.
+production release qualification), published-port 30 s new-connection
+stress, and full accessibility review are explicitly open. Repeat with
+actual portfolio pages and target workload before public launch. No need
+to block the personal-site UI/content work on broader engine features.
