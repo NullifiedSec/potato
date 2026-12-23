@@ -183,4 +183,4 @@ These files are engineering logs and qualification records. They are useful cont
 
 ## License
 
-This repository does not currently include a `LICENSE` file. A license has not been chosen in-tree. Ask the maintainers before redistributing or vendoring the module.
+Potato is licensed under the Mozilla Public License 2.0 (`MPL-2.0`). See [LICENSE](LICENSE). Modifications to Potato's files stay open source. Applications that import Potato can use any license.

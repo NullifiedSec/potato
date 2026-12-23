@@ -10,7 +10,7 @@ Potato is pre-`v0.1.0` and under active development. Small, reviewable changes a
 - External modules import `github.com/NullifiedSec/potato`, `delivery`, `privacy`, and `strictjson` only. Do not import `internal/`
 - Security reports go through [SECURITY.md](SECURITY.md), not a public issue
 
-A `LICENSE` file is not in the tree yet. Do not assume reuse terms until maintainers publish one.
+Potato is licensed under `MPL-2.0`. See [LICENSE](LICENSE). Modifications to Potato's files stay open source; applications that import Potato can use any license.
 
 ## Development
 
