@@ -13,7 +13,7 @@ import (
 
 const maxRequestTarget = 4096
 
-func withPolicy(mux *routing.Registry, contracts map[string]routing.Contract, cfg Config) http.Handler {
+func withPolicy(mux *routing.Registry, next http.Handler, contracts map[string]routing.Contract, cfg Config) http.Handler {
 	budget := admission.New(false, false)
 	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 		mode, local := privacy.Split(r.URL.Path)
@@ -68,7 +68,7 @@ func withPolicy(mux *routing.Registry, contracts map[string]routing.Contract, cf
 				return
 			}
 		}
-		mux.ServeHTTP(w, r)
+		next.ServeHTTP(w, r)
 	})
 }
 
