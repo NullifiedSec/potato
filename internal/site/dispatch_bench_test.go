@@ -10,9 +10,10 @@ import (
 	"time"
 
 	"github.com/NullifiedSec/potato/internal/admission"
+	"github.com/NullifiedSec/potato/internal/app"
 	"github.com/NullifiedSec/potato/internal/delivery"
 	"github.com/NullifiedSec/potato/internal/site/catalog"
-	"github.com/NullifiedSec/potato/internal/site/views"
+	"github.com/NullifiedSec/potato/internal/views"
 )
 
 var benchHTTPStatus int
@@ -23,7 +24,7 @@ func benchClock() time.Time {
 }
 
 func benchPotatoHandler() http.Handler {
-	return newHandler(slog.New(slog.NewTextHandler(io.Discard, nil)), benchClock)
+	return newHandler(slog.New(slog.NewTextHandler(io.Discard, nil)), benchClock, app.Definition())
 }
 
 func benchStdlibStatic() http.Handler {
