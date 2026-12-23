@@ -256,7 +256,7 @@ func (a *App) buildLocked() (http.Handler, error) {
 			return nil, err
 		}
 	}
-	return recoverPanics(withPolicy(mux, wrapHandler(mux, a.middleware), contracts, a.cfg)), nil
+	return withAppLogger(a.logger, recoverPanics(withPolicy(mux, wrapHandler(mux, a.middleware), contracts, a.cfg))), nil
 }
 
 func (a *App) lifecycleHooks() []application.Hook {

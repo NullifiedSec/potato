@@ -111,6 +111,142 @@ func TestAccessLogDefaultStatusAndFlushUnwrap(t *testing.T) {
 	}
 }
 
+func TestNilRecoverAndAccessLogUseAppLogger(t *testing.T) {
+	var appBuf bytes.Buffer
+	appLogger := slog.New(slog.NewTextHandler(&appBuf, nil))
+	app := testApp(t)
+	if err := app.SetLogger(appLogger); err != nil {
+		t.Fatal(err)
+	}
+	if err := app.Use(RequestID(), Recover(nil), AccessLog(nil)); err != nil {
+		t.Fatal(err)
+	}
+	if err := app.Handle(Route{
+		ID:      "ok",
+		Pattern: "/ok",
+		Handler: func(w http.ResponseWriter, r *http.Request) {
+			_, _ = io.WriteString(w, "ok")
+		},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := app.Handle(Route{
+		ID:      "boom",
+		Pattern: "/boom",
+		Handler: func(http.ResponseWriter, *http.Request) {
+			panic("app-logger-boom")
+		},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	h, err := app.Handler()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	ok := httptest.NewRecorder()
+	h.ServeHTTP(ok, httptest.NewRequest(http.MethodGet, "/ok", nil))
+	if ok.Code != 200 || ok.Body.String() != "ok" {
+		t.Fatalf("ok: %d %s", ok.Code, ok.Body.String())
+	}
+	if !strings.Contains(appBuf.String(), "path=/ok") || !strings.Contains(appBuf.String(), "status=200") {
+		t.Fatalf("access log missed app logger: %s", appBuf.String())
+	}
+
+	boom := httptest.NewRecorder()
+	h.ServeHTTP(boom, httptest.NewRequest(http.MethodGet, "/boom", nil))
+	if boom.Code != http.StatusInternalServerError {
+		t.Fatalf("boom: %d", boom.Code)
+	}
+	if !strings.Contains(appBuf.String(), "app-logger-boom") {
+		t.Fatalf("recover missed app logger: %s", appBuf.String())
+	}
+}
+
+func TestExplicitRecoverAndAccessLogBeatAppLogger(t *testing.T) {
+	var appBuf, explicitBuf bytes.Buffer
+	appLogger := slog.New(slog.NewTextHandler(&appBuf, nil))
+	explicit := slog.New(slog.NewTextHandler(&explicitBuf, nil))
+	app := testApp(t)
+	if err := app.SetLogger(appLogger); err != nil {
+		t.Fatal(err)
+	}
+	if err := app.Use(Recover(explicit), AccessLog(explicit)); err != nil {
+		t.Fatal(err)
+	}
+	if err := app.Handle(Route{
+		ID:      "ok",
+		Pattern: "/ok",
+		Handler: func(w http.ResponseWriter, r *http.Request) {
+			_, _ = io.WriteString(w, "ok")
+		},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	if err := app.Handle(Route{
+		ID:      "boom",
+		Pattern: "/boom",
+		Handler: func(http.ResponseWriter, *http.Request) {
+			panic("explicit-logger-boom")
+		},
+	}); err != nil {
+		t.Fatal(err)
+	}
+	h, err := app.Handler()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	ok := httptest.NewRecorder()
+	h.ServeHTTP(ok, httptest.NewRequest(http.MethodGet, "/ok", nil))
+	if ok.Code != 200 {
+		t.Fatalf("ok: %d", ok.Code)
+	}
+	if !strings.Contains(explicitBuf.String(), "path=/ok") {
+		t.Fatalf("explicit access log: %s", explicitBuf.String())
+	}
+	if strings.Contains(appBuf.String(), "path=/ok") {
+		t.Fatalf("app logger stole access log: %s", appBuf.String())
+	}
+
+	boom := httptest.NewRecorder()
+	h.ServeHTTP(boom, httptest.NewRequest(http.MethodGet, "/boom", nil))
+	if boom.Code != http.StatusInternalServerError {
+		t.Fatalf("boom: %d", boom.Code)
+	}
+	if !strings.Contains(explicitBuf.String(), "explicit-logger-boom") {
+		t.Fatalf("explicit recover: %s", explicitBuf.String())
+	}
+	if strings.Contains(appBuf.String(), "explicit-logger-boom") {
+		t.Fatalf("app logger stole recover: %s", appBuf.String())
+	}
+}
+
+func TestStandaloneNilRecoverAndAccessLogUseDefault(t *testing.T) {
+	var buf bytes.Buffer
+	prev := slog.Default()
+	slog.SetDefault(slog.New(slog.NewTextHandler(&buf, nil)))
+	t.Cleanup(func() { slog.SetDefault(prev) })
+
+	access := AccessLog(nil)(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		_, _ = io.WriteString(w, "ok")
+	}))
+	rec := httptest.NewRecorder()
+	access.ServeHTTP(rec, httptest.NewRequest(http.MethodGet, "/standalone", nil))
+	if rec.Code != 200 || !strings.Contains(buf.String(), "path=/standalone") {
+		t.Fatalf("standalone access log: %d %s", rec.Code, buf.String())
+	}
+
+	recoverH := Recover(nil)(http.HandlerFunc(func(http.ResponseWriter, *http.Request) {
+		panic("standalone-boom")
+	}))
+	boom := httptest.NewRecorder()
+	recoverH.ServeHTTP(boom, httptest.NewRequest(http.MethodGet, "/standalone-panic", nil))
+	if boom.Code != http.StatusInternalServerError || !strings.Contains(buf.String(), "standalone-boom") {
+		t.Fatalf("standalone recover: %d %s", boom.Code, buf.String())
+	}
+}
+
 func TestRecoverLogsAndHidesStack(t *testing.T) {
 	var buf bytes.Buffer
 	logger := slog.New(slog.NewTextHandler(&buf, nil))

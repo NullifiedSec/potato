@@ -85,9 +85,13 @@ runs after privacy, admission, body-bound, and CSRF policy.
   it on the request context (`RequestIDFromContext`), and sets the
   response header.
 - `Recover(logger)` converts panics into a generic 500. A nil logger uses
-  `slog.Default`.
+  the logger installed with `App.SetLogger` when the request is served
+  through the App, otherwise `slog.Default`. An explicit non-nil logger
+  still wins. The App also recovers panics that escape middleware and
+  returns a generic 500.
 - `AccessLog(logger)` writes a structured `slog` record after each
-  request.
+  request. A nil logger follows the same App logger, then `slog.Default`,
+  fallback as `Recover(nil)`.
 - `Compress()` negotiates gzip or Brotli. Equal qualities prefer Brotli.
   Default `MinBytes` is 1024. `CompressWithConfig(CompressConfig)` sets
   `MinBytes`, gzip `Level`, `BrotliLevel` (negative disables Brotli), and
@@ -152,7 +156,17 @@ values: `Identity`, `Gzip`, `Brotli`.
 hashes each body with SHA-256, and assigns URLs under `DefaultPrefix`
 (`/assets/`) using a 16-hex `HashLength` prefix.
 
-Options: `WithPrefix`, `WithGzip`, `WithUnhashed`, `WithMaxFileBytes`.
+Options: `WithPrefix`, `WithGzip`, `WithUnhashed`, `WithMaxFileBytes`,
+`WithCacheControl`, `WithSubDir`.
+
+- `WithCacheControl(value)` overrides Cache-Control on fingerprinted
+  responses. Empty keeps `public, max-age=31536000, immutable`. Unhashed
+  aliases stay `no-store` unless this option sets a non-empty value,
+  which then applies to both. `WithCacheControl("no-store")` writes
+  `no-store` on fingerprinted and unhashed responses. CR or LF in
+  `value` is rejected by `New`.
+- `WithSubDir(dir)` applies `fs.Sub(fsys, dir)` inside `New`. Empty dir
+  and `"."` are no-ops. Invalid, missing, or traversal paths fail.
 
 - `(*Bundle).URL(logicalPath string) string`
 - `(*Bundle).Lookup(logicalPath string) (Asset, bool)`

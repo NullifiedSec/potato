@@ -20,6 +20,7 @@ const (
 )
 
 type requestIDKey struct{}
+type loggerKey struct{}
 
 var requestIDFallback atomic.Uint64
 
@@ -68,12 +69,10 @@ func RequestID() Middleware {
 }
 
 // AccessLog writes a structured slog record after each request. A nil
-// logger uses slog.Default. The writer preserves Flush and Unwrap so
+// logger uses the App logger stored on the request context, then
+// slog.Default. The writer preserves Flush and Unwrap so
 // http.ResponseController continues to work.
 func AccessLog(logger *slog.Logger) Middleware {
-	if logger == nil {
-		logger = slog.Default()
-	}
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			start := time.Now()
@@ -89,18 +88,16 @@ func AccessLog(logger *slog.Logger) Middleware {
 			if id := RequestIDFromContext(r.Context()); id != "" {
 				attrs = append(attrs, slog.String("request_id", id))
 			}
-			logger.LogAttrs(r.Context(), slog.LevelInfo, "request", attrs...)
+			resolveLogger(logger, r).LogAttrs(r.Context(), slog.LevelInfo, "request", attrs...)
 		})
 	}
 }
 
 // Recover converts panics into a generic 500 response and logs the panic
 // value plus stack through slog. http.ErrAbortHandler is re-panicked so
-// net/http can abort the connection. A nil logger uses slog.Default.
+// net/http can abort the connection. A nil logger uses the App logger
+// stored on the request context, then slog.Default.
 func Recover(logger *slog.Logger) Middleware {
-	if logger == nil {
-		logger = slog.Default()
-	}
 	return func(next http.Handler) http.Handler {
 		return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
 			cw := &captureWriter{ResponseWriter: w, status: http.StatusOK}
@@ -112,7 +109,7 @@ func Recover(logger *slog.Logger) Middleware {
 				if failure == http.ErrAbortHandler {
 					panic(http.ErrAbortHandler)
 				}
-				logger.Error("panic recovered",
+				resolveLogger(logger, r).Error("panic recovered",
 					"error", fmt.Sprint(failure),
 					"stack", string(debug.Stack()),
 					"method", r.Method,
@@ -135,6 +132,27 @@ func Recover(logger *slog.Logger) Middleware {
 			next.ServeHTTP(cw, r)
 		})
 	}
+}
+
+func withAppLogger(logger *slog.Logger, next http.Handler) http.Handler {
+	if logger == nil {
+		return next
+	}
+	return http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		next.ServeHTTP(w, r.WithContext(context.WithValue(r.Context(), loggerKey{}, logger)))
+	})
+}
+
+func resolveLogger(explicit *slog.Logger, r *http.Request) *slog.Logger {
+	if explicit != nil {
+		return explicit
+	}
+	if r != nil {
+		if logger, ok := r.Context().Value(loggerKey{}).(*slog.Logger); ok && logger != nil {
+			return logger
+		}
+	}
+	return slog.Default()
 }
 
 func copyMiddleware(mw []Middleware) ([]Middleware, error) {

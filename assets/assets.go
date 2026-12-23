@@ -35,6 +35,8 @@ type settings struct {
 	prefix        string
 	gzip          bool
 	unhashed      bool
+	cacheControl  string
+	subDir        string
 	maxFileBytes  int64
 	maxTotalBytes int64
 	maxFiles      int
@@ -51,11 +53,12 @@ type Asset struct {
 
 // Bundle is an immutable set of fingerprinted files loaded at construction.
 type Bundle struct {
-	prefix   string
-	unhashed bool
-	byPath   map[string]*file
-	byURL    map[string]*file
-	logical  map[string]*file
+	prefix       string
+	unhashed     bool
+	cacheControl string
+	byPath       map[string]*file
+	byURL        map[string]*file
+	logical      map[string]*file
 }
 
 type file struct {
@@ -90,10 +93,42 @@ func WithGzip() Option {
 }
 
 // WithUnhashed serves logical paths such as "/assets/app.css" in addition
-// to fingerprinted URLs. Unhashed responses use Cache-Control: no-store.
+// to fingerprinted URLs. Unhashed responses use Cache-Control: no-store
+// unless WithCacheControl sets an explicit override.
 func WithUnhashed() Option {
 	return func(s *settings) error {
 		s.unhashed = true
+		return nil
+	}
+}
+
+// WithCacheControl overrides the Cache-Control header written for
+// fingerprinted responses. An empty value keeps the default
+// "public, max-age=31536000, immutable". Unhashed aliases stay
+// "no-store" unless this option sets a non-empty value, in which case
+// that value is written for both fingerprinted and unhashed responses.
+// WithCacheControl("no-store") therefore guarantees no-store on both.
+// Values containing CR or LF are rejected during New.
+func WithCacheControl(value string) Option {
+	return func(s *settings) error {
+		if strings.ContainsAny(value, "\r\n") {
+			return fmt.Errorf("invalid cache-control")
+		}
+		s.cacheControl = value
+		return nil
+	}
+}
+
+// WithSubDir applies fs.Sub(fsys, dir) inside New so an embed.FS of
+// "assets/*.css" can be passed without a manual Sub. Empty dir and "."
+// are no-ops. Invalid, missing, or traversal paths return an error.
+func WithSubDir(dir string) Option {
+	return func(s *settings) error {
+		normalized, err := normalizeSubDir(dir)
+		if err != nil {
+			return err
+		}
+		s.subDir = normalized
 		return nil
 	}
 }
@@ -128,13 +163,21 @@ func New(fsys fs.FS, opts ...Option) (*Bundle, error) {
 			return nil, err
 		}
 	}
+	if cfg.subDir != "" {
+		sub, err := openSubDir(fsys, cfg.subDir)
+		if err != nil {
+			return nil, err
+		}
+		fsys = sub
+	}
 
 	b := &Bundle{
-		prefix:   cfg.prefix,
-		unhashed: cfg.unhashed,
-		byPath:   make(map[string]*file),
-		byURL:    make(map[string]*file),
-		logical:  make(map[string]*file),
+		prefix:       cfg.prefix,
+		unhashed:     cfg.unhashed,
+		cacheControl: cfg.cacheControl,
+		byPath:       make(map[string]*file),
+		byURL:        make(map[string]*file),
+		logical:      make(map[string]*file),
 	}
 	var total int64
 	err := fs.WalkDir(fsys, ".", func(name string, d fs.DirEntry, err error) error {
@@ -330,14 +373,28 @@ func (b *Bundle) resolve(r *http.Request) (*file, string, bool) {
 		return nil, "", false
 	}
 	if item, ok := b.byURL[p]; ok {
-		return item, immutableCache, true
+		return item, b.fingerprintedCache(), true
 	}
 	if b.unhashed {
 		if item, ok := b.logical[p]; ok {
-			return item, unhashedCache, true
+			return item, b.unhashedCache(), true
 		}
 	}
 	return nil, "", false
+}
+
+func (b *Bundle) fingerprintedCache() string {
+	if b != nil && b.cacheControl != "" {
+		return b.cacheControl
+	}
+	return immutableCache
+}
+
+func (b *Bundle) unhashedCache() string {
+	if b != nil && b.cacheControl != "" {
+		return b.cacheControl
+	}
+	return unhashedCache
 }
 
 type encodingChoice int
@@ -529,6 +586,31 @@ func normalizePrefix(prefix string) (string, error) {
 		return "", fmt.Errorf("noncanonical prefix")
 	}
 	return prefix, nil
+}
+
+func normalizeSubDir(dir string) (string, error) {
+	if dir == "" || dir == "." {
+		return "", nil
+	}
+	if strings.ContainsRune(dir, 0) || strings.Contains(dir, "\\") || !fs.ValidPath(dir) {
+		return "", fmt.Errorf("invalid subdir %q", dir)
+	}
+	return dir, nil
+}
+
+func openSubDir(fsys fs.FS, dir string) (fs.FS, error) {
+	info, err := fs.Stat(fsys, dir)
+	if err != nil {
+		return nil, fmt.Errorf("missing subdir %q", dir)
+	}
+	if !info.IsDir() {
+		return nil, fmt.Errorf("subdir %q is not a directory", dir)
+	}
+	sub, err := fs.Sub(fsys, dir)
+	if err != nil {
+		return nil, fmt.Errorf("invalid subdir %q", dir)
+	}
+	return sub, nil
 }
 
 func validLogicalPath(name string) error {
