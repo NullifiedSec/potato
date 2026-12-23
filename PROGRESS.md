@@ -327,7 +327,7 @@ These are historical observations, not promises. Body sizes omit headers/TLS; me
 
 ## Operational state
 
-Dedicated Potato repository github.com/NullifiedSec/potato; default branch bootstrap/framework; Go module github.com/NullifiedSec/potato. Historical qualification evidence still refers to the original nullifiedsec.com workspace. GitHub Actions workflow Engine qualification is active on bootstrap/framework. No production deployment. Development defaults to loopback. Go 1.26 module. No production infrastructure changes.
+Dedicated Potato repository github.com/NullifiedSec/potato; default branch main; Go module github.com/NullifiedSec/potato. Historical qualification evidence still refers to the original nullifiedsec.com workspace. GitHub Actions workflow Engine qualification is active on main. No production deployment. Development defaults to loopback. Go 1.26 module. No production infrastructure changes.
 
 ## Mascot — 2026-11-25
 
